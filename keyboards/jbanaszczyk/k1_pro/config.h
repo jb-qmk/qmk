@@ -1,0 +1,47 @@
+/* Copyright 2023 ~ 2025 @ Keychron (https://www.keychron.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#pragma once
+
+/* Increase I2C speed to 1000 KHz */
+#define I2C1_TIMINGR_PRESC 0U
+#define I2C1_TIMINGR_SCLDEL 3U
+#define I2C1_TIMINGR_SDADEL 0U
+#define I2C1_TIMINGR_SCLH 15U
+#define I2C1_TIMINGR_SCLL 51U
+
+/* LED driver shutdown pin */
+#define SNLED27351_SDB_PIN C14
+
+/* Bluetooth module (CKBT51 on USART2, TX: A2, RX: A3) */
+#define CKBT51_RESET_PIN A9
+#define CKBT51_INT_INPUT_PIN A5
+#define CKBT51_INT_OUTPUT_PIN A6
+
+/* Mode switch, low: Bluetooth, high: cable */
+#define KEYCHRON_BT_MODE_SELECT_PIN A10
+
+/* Bluetooth indication LED */
+#define KEYCHRON_BT_LED_PIN H3
+#define KEYCHRON_BT_LED_ON_STATE 1
+
+/* Battery low indication LED, turned off */
+#define BAT_LOW_LED_PIN A4
+#define BAT_LOW_LED_PIN_ON_STATE 1
+
+/* Status LED used by users/jbanaszczyk (power-on, macro recording) */
+#define INDICATOR_LED_PIN BAT_LOW_LED_PIN
+#define INDICATOR_LED_ON_STATE BAT_LOW_LED_PIN_ON_STATE
