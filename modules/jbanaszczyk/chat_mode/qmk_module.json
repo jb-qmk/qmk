@@ -1,0 +1,19 @@
+{
+  "module_name": "Chat Mode",
+  "maintainer": "jbanaszczyk",
+  "license": "BSL-1.0",
+  "keycodes": [
+    {
+      "key": "CHAT_MODE_ON",
+      "aliases": ["CHM_ON"]
+    },
+    {
+      "key": "CHAT_MODE_OFF",
+      "aliases": ["CHM_OFF"]
+    },
+    {
+      "key": "CHAT_MODE_TOGGLE",
+      "aliases": ["CHM_TOG"]
+    }
+  ]
+}

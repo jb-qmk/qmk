@@ -8,5 +8,8 @@
         "extrakey": true,
         "mousekey": true,
         "nkro": true
-    }
+    },
+    "modules": [
+        "jbanaszczyk/chat_mode"
+    ]
 }

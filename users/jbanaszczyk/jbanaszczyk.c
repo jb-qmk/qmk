@@ -2,6 +2,10 @@
 #include "print.h"
 #include "led_states.h"
 
+#ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
+#    include "chat_mode.h"
+#endif
+
 // ---- Deferred execution example ----------------------------------------------------------------
 
 // Runs once, a few seconds after power-on. Return 0 to stop, or a delay in ms to be called again.
@@ -106,6 +110,9 @@ static void reset_transient_state(void) {
     clear_keyboard();
     layer_clear();
     default_layer_set(1UL << 0);
+#ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
+    chat_mode_reset();
+#endif
 }
 
 // After a period of inactivity bring the keyboard back to a known state: no stuck modifiers,
