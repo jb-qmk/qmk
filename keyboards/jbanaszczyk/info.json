@@ -11,6 +11,7 @@
     },
     "modules": [
         "jbanaszczyk/chat_mode",
-        "jbanaszczyk/help"
+        "jbanaszczyk/help",
+        "jbanaszczyk/secrets"
     ]
 }

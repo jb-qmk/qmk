@@ -10,6 +10,22 @@
 #    include "help.h"
 #endif
 
+#ifdef COMMUNITY_MODULE_SECRETS_ENABLE
+#    include "secrets.h"
+
+void raw_hid_receive(uint8_t *data, uint8_t length) {
+    uprintf("Raw HID RX: %u\n", length);
+    secrets_raw_hid_receive(data, length);
+}
+
+#    ifdef DYNAMIC_MACRO_ENABLE
+// Never record a secret playback or erase trigger into a macro.
+bool dynamic_macro_valid_key_user(uint16_t keycode, keyrecord_t *record) {
+    return !secrets_is_keycode(keycode);
+}
+#    endif
+#endif
+
 // ---- Deferred execution example ----------------------------------------------------------------
 
 // Runs once, a few seconds after power-on. Return 0 to stop, or a delay in ms to be called again.
