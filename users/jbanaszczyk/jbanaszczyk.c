@@ -1,10 +1,6 @@
 #include QMK_KEYBOARD_H
 #include "print.h"
 
-#ifdef LED_STATES_MANUAL_TESTS_ACTIVE
-#include "led_states_manual_tests.h"
-#endif
-
 #ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
 #    include "chat_mode.h"
 #endif
@@ -42,9 +38,6 @@ static led_states_token_t macro_recording_led_token;
 
 void keyboard_post_init_user(void) {
     debug_enable = true;
-#ifdef LED_STATES_MANUAL_TESTS_ACTIVE
-    led_states_manual_tests_init();
-#endif
 
 #ifdef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
     power_on_led_token = led_states_allocate();
@@ -68,12 +61,6 @@ __attribute__((weak)) bool process_record_keymap(uint16_t keycode, keyrecord_t *
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-#ifdef LED_STATES_MANUAL_TESTS_ACTIVE
-    if (!led_states_manual_tests_process_record(keycode, record)) {
-        return false;
-    }
-#endif
-
     return process_record_keymap(keycode, record);
 }
 
