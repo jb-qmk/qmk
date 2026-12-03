@@ -1,0 +1,15 @@
+{
+  "module_name": "Help",
+  "maintainer": "jbanaszczyk",
+  "license": "BSL-1.0",
+  "keycodes": [
+    {
+      "key": "HELP_KEYS",
+      "aliases": ["HLP_KEY"]
+    },
+    {
+      "key": "HELP_STATE",
+      "aliases": ["HLP_ST"]
+    }
+  ]
+}

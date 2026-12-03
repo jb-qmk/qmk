@@ -6,6 +6,10 @@
 #    include "chat_mode.h"
 #endif
 
+#ifdef COMMUNITY_MODULE_HELP_ENABLE
+#    include "help.h"
+#endif
+
 // ---- Deferred execution example ----------------------------------------------------------------
 
 // Runs once, a few seconds after power-on. Return 0 to stop, or a delay in ms to be called again.
