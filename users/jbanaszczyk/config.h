@@ -14,3 +14,12 @@
 #ifndef POWER_ON_LED_DURATION_MS
 #    define POWER_ON_LED_DURATION_MS 1500
 #endif
+
+// Mouse keys are used only to fine-tune the pointer position next to a trackball, so they are slow on purpose.
+// A tap moves exactly 1 px. Holding repeats after 200 ms at 1 px per 16 ms (about 60 px/s) for the first second,
+// then ramps up to 4 px per 16 ms (about 250 px/s) after two seconds.
+#define MOUSEKEY_MOVE_DELTA 1
+#define MOUSEKEY_DELAY 200
+#define MOUSEKEY_INTERVAL 16
+#define MOUSEKEY_MAX_SPEED 4
+#define MOUSEKEY_TIME_TO_MAX 120

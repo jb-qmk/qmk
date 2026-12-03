@@ -45,6 +45,15 @@ void keyboard_post_init_user(void) {
 
 // ---- Diagnostics -------------------------------------------------------------------------------
 
+// Keymap-level hooks: the keymap owns the layer names, so layer-specific keys are handled there.
+__attribute__((weak)) bool pre_process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+    return true;
+}
+
+__attribute__((weak)) bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+    return true;
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // uprintf("___ process_record_user\n");
     // if (record->event.pressed) {
@@ -71,7 +80,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     //     }
     // }
 
-    return true;
+    return process_record_keymap(keycode, record);
 }
 
 // ---- Dynamic macros ----------------------------------------------------------------------------
@@ -80,6 +89,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 static bool macro_recording = false;
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (!pre_process_record_keymap(keycode, record)) {
+        return false;
+    }
     if (record->event.pressed) {
         if (macro_recording && (keycode == DM_PLY1 || keycode == DM_PLY2)) {
             dynamic_macro_stop_recording();

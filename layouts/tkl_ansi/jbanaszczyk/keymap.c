@@ -59,11 +59,92 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         QK_BOOT,            HLP_KEY,  HLP_ST,   CHM_TOG,  XXXXXXX,  SEC_CLR,  SEC_3,    SEC_2,    SEC_1,    XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,   _______,    KC_PWR,   KC_SLEP,
         XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  _______,   EE_CLR,     XXXXXXX,  DB_TOGG,
         _______,  XXXXXXX,  XXXXXXX,  PL_EOGO,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  PL_OACU,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,   XXXXXXX,    XXXXXXX,  XXXXXXX,
-        _______,  PL_AOGO,  PL_SACU,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  PL_LSTR,  XXXXXXX,  XXXXXXX,            _______,
-        _______,            PL_ZDOT,  PL_ZACU,  PL_CACU,  XXXXXXX,  XXXXXXX,  PL_NACU,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,            _______,             KC_UP,
-        _______,  _______,  _______,                                _______,                                _______,  _______,  _______,  _______,   KC_LEFT,  KC_DOWN,  KC_RGHT)
+        _______,  PL_AOGO,  PL_SACU,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  PL_LSTR,  MS_BTN2,  MS_BTN3,            _______,
+        _______,            PL_ZDOT,  PL_ZACU,  PL_CACU,  XXXXXXX,  XXXXXXX,  PL_NACU,  XXXXXXX,  XXXXXXX,  MS_BTN1,  MS_BTN2,            MS_BTN3,             MS_UP,
+        _______,  _______,  _______,                                _______,                                _______,  _______,  _______,  _______,   MS_LEFT,  MS_DOWN,  MS_RGHT)
 };
 // clang-format on
+
+// ---- WIN_PL layer key ---------------------------------------------------------------------------
+// MO(WIN_PL) with a lock, used as a mouse-button mode next to a trackball.
+// - A short press, or a press used together with any other key, is momentary.
+// - A long press on its own locks WIN_PL.
+// - While locked, only the mouse buttons and modifiers work. The layer key returns to WIN_BASE;
+//   any other key returns to WIN_BASE too and is dropped.
+
+#define PL_LOCK_TERM_MS 500
+
+static uint32_t pl_pressed_at;
+static bool     pl_momentary;   // the current press turned the layer on (it was not an unlock press)
+static bool     pl_used;        // another key was pressed during the current press
+static bool     pl_locked;      // WIN_PL was left on by a long press
+static bool     pl_key_dropped; // the key that ended the lock is still down
+static keypos_t pl_dropped_key;
+
+static bool pl_is_locked(void) {
+    // The layer may have been cleared behind our back, e.g. by an idle reset.
+    if (pl_locked && !layer_state_is(WIN_PL)) {
+        pl_locked = false;
+    }
+    return pl_locked;
+}
+
+static bool pl_works_while_locked(uint16_t keycode) {
+    return keycode == MS_BTN1 || keycode == MS_BTN2 || keycode == MS_BTN3
+    || keycode == MS_UP || keycode == MS_DOWN || keycode == MS_LEFT || keycode == MS_RGHT
+    || IS_MODIFIER_KEYCODE(keycode);
+}
+
+// Runs before the Community Modules, so a key dropped here reaches nothing at all.
+bool pre_process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+    if (keycode == MO(WIN_PL)) {
+        return true;
+    }
+
+    if (!record->event.pressed) {
+        if (pl_key_dropped && KEYEQ(record->event.key, pl_dropped_key)) {
+            pl_key_dropped = false;
+            return false;
+        }
+        return true;
+    }
+
+    pl_used = true;
+
+    if (pl_is_locked() && !pl_works_while_locked(keycode)) {
+        pl_locked = false;
+        layer_off(WIN_PL);
+        pl_key_dropped = true;
+        pl_dropped_key = record->event.key;
+        return false;
+    }
+    return true;
+}
+
+bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+    if (keycode != MO(WIN_PL)) {
+        return true;
+    }
+
+    if (record->event.pressed) {
+        pl_momentary = !pl_is_locked();
+        if (pl_momentary) {
+            layer_on(WIN_PL);
+            pl_pressed_at = timer_read32();
+            pl_used       = false;
+        } else {
+            pl_locked = false;
+            layer_off(WIN_PL);
+        }
+    } else if (pl_momentary) {
+        if (pl_used || timer_elapsed32(pl_pressed_at) < PL_LOCK_TERM_MS) {
+            layer_off(WIN_PL);
+        } else {
+            pl_locked = true;
+        }
+    }
+    return false;
+}
 
 #ifdef COMMUNITY_MODULE_HELP_ENABLE
 #    if defined(BLUETOOTH_ENABLE) && __has_include("keychron_bluetooth.h")
@@ -164,5 +245,9 @@ void keyboard_post_init_help_user(void) {
 #ifdef SWAP_HANDS_ENABLE
     help_register_bool("Swap hands", help_get_swap_hands);
 #endif
+
+    help_register_key("RightAlt: long press", "Lock mouse layer, any other key unlocks");
+    help_register_key("RightAlt: . ; '", "Mouse click: left, right, middle");
+    help_register_key("RightAlt: arrows", "Mouse movement, slow");
 }
 #endif
