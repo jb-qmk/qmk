@@ -5,7 +5,6 @@ Hardware-agnostic part of the `jbanaszczyk` keymap; loaded automatically for eve
 
 * `jbanaszczyk.c` - init, dynamic-macro feedback, dip switch (RGB off), reset of layers / Caps Lock after inactivity
   and on wake-up, commented-out LED diagnostics (F9-F12).
-* `led_states.c/.h` - per-LED state machine on deferred execution (on / off / flash / flash N times).
 
 ## Mouse layer
 

@@ -34,6 +34,13 @@
 #    include "battery_driver.h"
 #endif
 
+/* With the led_state_machine module the indication goes through a token, otherwise straight to the pin */
+#if defined(COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE) && defined(KEYCHRON_BT_LED_STATES_INDEX)
+#    include "led_state_machine.h"
+#    define KEYCHRON_BT_INDICATE_WITH_LED_STATES
+static led_states_token_t indication_token;
+#endif
+
 #ifndef USB_GETSTATUS_REMOTE_WAKEUP_ENABLED
 #    define USB_GETSTATUS_REMOTE_WAKEUP_ENABLED (2U)
 #endif
@@ -457,11 +464,9 @@ void bluetooth_init(void) {
     /* IMPORTANT: DO NOT enable the internal pull-up resistor, there is an external pull-down resistor */
     gpio_set_pin_input(KEYCHRON_BT_MODE_SELECT_PIN);
 #endif
-#ifdef KEYCHRON_BT_LED_PIN
-    gpio_set_pin_output_push_pull(KEYCHRON_BT_LED_PIN);
-    gpio_write_pin(KEYCHRON_BT_LED_PIN, !KEYCHRON_BT_LED_ON_STATE);
+#ifdef KEYCHRON_BT_INDICATE_WITH_LED_STATES
+    indication_token = led_states_allocate_reserved(KEYCHRON_BT_LED_STATES_INDEX);
 #endif
-
     bt_module_init();
     report_queue_reset();
     set_state(KEYCHRON_BT_INITIALIZED);
@@ -592,8 +597,45 @@ void host_disconnect_active_driver_kb(connection_host_t host) {
  * Housekeeping
  * ------------------------------------------------------------------------- */
 
+#define PAIRING_BLINK_HALF_PERIOD_MS 1000
+#define RECONNECTING_BLINK_HALF_PERIOD_MS 100
+#define CONNECTED_INDICATION_MS 2000
+
+#if defined(KEYCHRON_BT_INDICATE_WITH_LED_STATES)
 static void indicator_task(void) {
-#ifdef KEYCHRON_BT_LED_PIN
+    static bool                indicated_active = false;
+    static keychron_bt_state_t indicated_state  = KEYCHRON_BT_RESET;
+
+    if (bt_active == indicated_active && bt_state == indicated_state) {
+        return;
+    }
+    indicated_active = bt_active;
+    indicated_state  = bt_state;
+
+    if (!bt_active) {
+        led_states_off(indication_token);
+        return;
+    }
+
+    switch (bt_state) {
+        case KEYCHRON_BT_PAIRING:
+            led_states_blink_with(indication_token, PAIRING_BLINK_HALF_PERIOD_MS, PAIRING_BLINK_HALF_PERIOD_MS, 0);
+            break;
+        case KEYCHRON_BT_RECONNECTING:
+            led_states_blink_with(indication_token, RECONNECTING_BLINK_HALF_PERIOD_MS, RECONNECTING_BLINK_HALF_PERIOD_MS, 0);
+            break;
+        case KEYCHRON_BT_CONNECTED: {
+            const uint32_t connected_for = timer_elapsed32(state_time);
+            led_states_flash_with(indication_token, connected_for < CONNECTED_INDICATION_MS ? CONNECTED_INDICATION_MS - connected_for : 0);
+            break;
+        }
+        default:
+            led_states_off(indication_token);
+            break;
+    }
+}
+#elif defined(KEYCHRON_BT_LED_PIN)
+static void indicator_task(void) {
     static bool led_on = false;
     bool        on     = false;
 
@@ -601,13 +643,13 @@ static void indicator_task(void) {
         uint32_t t = timer_elapsed32(state_time);
         switch (bt_state) {
             case KEYCHRON_BT_PAIRING:
-                on = (t / 1000) % 2 == 0;
+                on = (t / PAIRING_BLINK_HALF_PERIOD_MS) % 2 == 0;
                 break;
             case KEYCHRON_BT_RECONNECTING:
-                on = (t / 100) % 2 == 0;
+                on = (t / RECONNECTING_BLINK_HALF_PERIOD_MS) % 2 == 0;
                 break;
             case KEYCHRON_BT_CONNECTED:
-                on = t < 2000;
+                on = t < CONNECTED_INDICATION_MS;
                 break;
             default:
                 break;
@@ -618,8 +660,10 @@ static void indicator_task(void) {
         led_on = on;
         gpio_write_pin(KEYCHRON_BT_LED_PIN, on ? KEYCHRON_BT_LED_ON_STATE : !KEYCHRON_BT_LED_ON_STATE);
     }
-#endif
 }
+#else
+static void indicator_task(void) {}
+#endif
 
 /* There is no low power mode, at least turn the backlight off when the keyboard is idle on battery */
 static void backlight_timeout_task(void) {

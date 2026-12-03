@@ -1,6 +1,9 @@
 #include QMK_KEYBOARD_H
 #include "print.h"
-#include "led_states.h"
+
+#ifdef LED_STATES_MANUAL_TESTS_ACTIVE
+#include "led_states_manual_tests.h"
+#endif
 
 #ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
 #    include "chat_mode.h"
@@ -26,21 +29,31 @@ bool dynamic_macro_valid_key_user(uint16_t keycode, keyrecord_t *record) {
 #    endif
 #endif
 
-// ---- Deferred execution example ----------------------------------------------------------------
+#ifdef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
+#    include "led_state_machine.h"
 
-// Runs once, a few seconds after power-on. Return 0 to stop, or a delay in ms to be called again.
-static uint32_t banner_cb(uint32_t trigger_time, void *cb_arg) {
-    ledStartFlashingNTimes(led_get(LED_INDICATOR), 3);
-    return 0;
-}
+static led_states_token_t power_on_led_token;
+#    ifdef DYNAMIC_MACRO_ENABLE
+static led_states_token_t macro_recording_led_token;
+#endif
+#endif
 
 // ---- Init --------------------------------------------------------------------------------------
 
 void keyboard_post_init_user(void) {
     debug_enable = true;
-    initialize_leds();
-    ledFlashOnceFor(led_get(LED_INDICATOR), POWER_ON_LED_DURATION_MS);
-    defer_exec(3000, banner_cb, NULL);
+#ifdef LED_STATES_MANUAL_TESTS_ACTIVE
+    led_states_manual_tests_init();
+#endif
+
+#ifdef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
+    power_on_led_token = led_states_allocate();
+    led_states_flash_with(power_on_led_token, POWER_ON_LED_DURATION_MS);
+    
+#    ifdef DYNAMIC_MACRO_ENABLE
+    macro_recording_led_token = led_states_allocate();
+#    endif
+#endif
 }
 
 // ---- Diagnostics -------------------------------------------------------------------------------
@@ -55,30 +68,11 @@ __attribute__((weak)) bool process_record_keymap(uint16_t keycode, keyrecord_t *
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    // uprintf("___ process_record_user\n");
-    // if (record->event.pressed) {
-    //     led_id_t led = LED_INDICATOR;
-    //     if (keycode == KC_F9) {
-    //         uprintf("_______ led off\n");
-    //         ledOff(led_get(led));
-    //         return false;
-    //     }
-    //     if (keycode == KC_F10) {
-    //         uprintf("_______ ledOn\n");
-    //         ledOn(led_get(led));
-    //         return false;
-    //     }
-    //     if (keycode == KC_F11) {
-    //         uprintf("_______ ledStartFlashing\n");
-    //         ledStartFlashing(led_get(led));
-    //         return false;
-    //     }
-    //     if (keycode == KC_F12) {
-    //         uprintf("_______ ledFlashOnce\n");
-    //         ledStartFlashingNTimes(led_get(led), 3);
-    //         return false;
-    //     }
-    // }
+#ifdef LED_STATES_MANUAL_TESTS_ACTIVE
+    if (!led_states_manual_tests_process_record(keycode, record)) {
+        return false;
+    }
+#endif
 
     return process_record_keymap(keycode, record);
 }
@@ -103,19 +97,19 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 bool dynamic_macro_record_start_user(int8_t direction) {
     macro_recording = true;
-    ledFlashOnceFor(led_get(LED_INDICATOR), 400);
+    led_states_flash(macro_recording_led_token);
     return true;
 }
 
 bool dynamic_macro_record_end_user(int8_t direction) {
     macro_recording = false;
-    ledStartFlashingNTimes(led_get(LED_INDICATOR), 2);
+    led_states_blink(macro_recording_led_token, 2);
     return true;
 }
 
 bool dynamic_macro_record_key_user(int8_t direction, keyrecord_t *record) {
     if (record->event.pressed) {
-        ledFlashOnce(led_get(LED_INDICATOR));
+        led_states_flash(macro_recording_led_token);
     }
     return true;
 }

@@ -34,11 +34,13 @@
 /* Mode switch, low: Bluetooth, high: cable */
 #define KEYCHRON_BT_MODE_SELECT_PIN A10
 
-/* Bluetooth indication LED */
+/* LEDs. The CAPS LED (blue) is LED_CAPS_LOCK_PIN and LED_PIN_ON_STATE, defined by "indicators" in info.json. */
+
+/* BT LED, blue: Bluetooth indication */
 #define KEYCHRON_BT_LED_PIN H3
 #define KEYCHRON_BT_LED_ON_STATE 1
 
-/* Battery low indication LED, turned off */
+/* Battery low LED according to the Keychron firmware. It does not react to this pin at either level. */
 #define BAT_LOW_LED_PIN A4
 #define BAT_LOW_LED_PIN_ON_STATE 1
 

@@ -17,9 +17,41 @@
 #include "quantum.h"
 #include "keychron_bluetooth.h"
 
+#ifdef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
+#    include "led_state_machine.h"
+
+// Index 0: BT LED, blue. Index 1: CAPS LED, blue.
+// Both keep one slot each for their labelled purpose.
+static const led_states_hardware_t led_states_hardware[] = {
+    {KEYCHRON_BT_LED_PIN, KEYCHRON_BT_LED_ON_STATE, 1},
+    {LED_CAPS_LOCK_PIN, LED_PIN_ON_STATE, 1},
+};
+
+static led_states_token_t caps_lock_token;
+
+void led_update_ports(led_t led_state) {
+    if (led_state.caps_lock) {
+        led_states_on(caps_lock_token);
+    } else {
+        led_states_off(caps_lock_token);
+    }
+}
+#endif
+
+static void configure_led_pin_and_turn_off(pin_t pin, bool on_state) {
+    gpio_set_pin_output_push_pull(pin);
+    gpio_write_pin(pin, !on_state);
+}
+
 void keyboard_pre_init_kb(void) {
-    gpio_set_pin_output_push_pull(BAT_LOW_LED_PIN);
-    gpio_write_pin(BAT_LOW_LED_PIN, !BAT_LOW_LED_PIN_ON_STATE);
+    configure_led_pin_and_turn_off(KEYCHRON_BT_LED_PIN, KEYCHRON_BT_LED_ON_STATE);
+    configure_led_pin_and_turn_off(LED_CAPS_LOCK_PIN, LED_PIN_ON_STATE);
+    configure_led_pin_and_turn_off(BAT_LOW_LED_PIN, BAT_LOW_LED_PIN_ON_STATE);
+
+#ifdef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
+    led_states_init(led_states_hardware, ARRAY_SIZE(led_states_hardware));
+    caps_lock_token = led_states_allocate_reserved(CAPS_LOCK_LED_STATES_INDEX);
+#endif
 
     keyboard_pre_init_user();
 }

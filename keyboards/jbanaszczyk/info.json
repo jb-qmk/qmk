@@ -12,6 +12,7 @@
     "modules": [
         "jbanaszczyk/chat_mode",
         "jbanaszczyk/help",
-        "jbanaszczyk/secrets"
+        "jbanaszczyk/secrets",
+        "jbanaszczyk/led_state_machine"
     ]
 }

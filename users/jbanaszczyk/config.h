@@ -23,3 +23,6 @@
 #define MOUSEKEY_INTERVAL 16
 #define MOUSEKEY_MAX_SPEED 4
 #define MOUSEKEY_TIME_TO_MAX 120
+
+// Manual tests of the led_state_machine module on F1..F12, see led_states_manual_tests.h.
+// #define LED_STATES_MANUAL_TESTS

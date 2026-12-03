@@ -29,8 +29,9 @@ subsystem and the [battery](https://docs.qmk.fm/features/battery) driver API. No
 | Define                                       | Default | Description                                          |
 |----------------------------------------------|---------|------------------------------------------------------|
 | `KEYCHRON_BT_MODE_SELECT_PIN`                | *n/a*   | Mode switch, low: Bluetooth, high: cable             |
-| `KEYCHRON_BT_LED_PIN`                        | *n/a*   | Bluetooth indication LED                             |
+| `KEYCHRON_BT_LED_PIN`                        | *n/a*   | Bluetooth indication LED, set up by the keyboard     |
 | `KEYCHRON_BT_LED_ON_STATE`                   | `1`     | Level turning the LED on                             |
+| `KEYCHRON_BT_LED_STATES_INDEX`               | *n/a*   | Index of that LED in the `led_state_machine` module  |
 | `KEYCHRON_BT_HOST_COUNT`                     | `3`     | Number of host slots                                 |
 | `KEYCHRON_BT_PAIRING_HOLD_TIME`              | `2000`  | Hold time of `BT_PRFx` to start pairing (ms)         |
 | `KEYCHRON_BT_CONNECTED_BACKLIGHT_TIMEOUT`    | `600`   | Backlight timeout on Bluetooth, connected (s)        |

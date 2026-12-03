@@ -90,9 +90,7 @@ static bool pl_is_locked(void) {
 }
 
 static bool pl_works_while_locked(uint16_t keycode) {
-    return keycode == MS_BTN1 || keycode == MS_BTN2 || keycode == MS_BTN3
-    || keycode == MS_UP || keycode == MS_DOWN || keycode == MS_LEFT || keycode == MS_RGHT
-    || IS_MODIFIER_KEYCODE(keycode);
+    return IS_MOUSE_KEYCODE(keycode) || IS_MODIFIER_KEYCODE(keycode);
 }
 
 // Runs before the Community Modules, so a key dropped here reaches nothing at all.
