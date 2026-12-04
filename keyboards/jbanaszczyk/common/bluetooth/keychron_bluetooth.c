@@ -277,6 +277,9 @@ void keychron_bluetooth_on_reset(uint8_t reason) {
     set_state(KEYCHRON_BT_RESET);
 #if defined(KEYCHRON_BT_MODULE_LKBT51)
     module_param_init();
+#else
+    /* As after boot: the parameters go out on the next disconnected event, then the link is restored */
+    first_disconnect = true;
 #endif
 }
 

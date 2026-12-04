@@ -366,8 +366,9 @@ void bt_module_task(void) {
             for (uint8_t i = 0; i < 3; i++) {
                 hdr[i] = sdGet(&CKBT51_UART_DRIVER);
             }
-            // Check whether len is valid
-            if ((~hdr[0] & 0xFF) == hdr[1]) {
+            // Check whether len is valid. Reject it before waiting for the payload: a length the
+            // RX queue can't hold would never arrive and would block the parser for good.
+            if ((~hdr[0] & 0xFF) == hdr[1] && hdr[0] >= 3 && hdr[0] <= BT_MODULE_PACKET_MAX_LEN) {
                 len              = hdr[0];
                 wait_for_new_pkt = false;
             }
