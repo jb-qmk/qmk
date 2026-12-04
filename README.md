@@ -1,0 +1,168 @@
+# QMK userspace: jbanaszczyk
+
+Custom firmware for my two Keychron keyboards. It is built on current upstream QMK and follows QMK's current
+architecture: external userspace, Community Modules, the Bluetooth driver API and the connection subsystem. The
+Bluetooth stack works, as do RGB, the status LEDs, the battery level and everything else, plus my own
+customizations.
+
+This is a personal setup, not a contribution to QMK. It is tailored to the keyboards on my desk, not to every K1.
+
+## Keyboards
+
+| Keyboard        | Build target                        | MCU       | Bluetooth module | Bootloader |
+|-----------------|-------------------------------------|-----------|------------------|------------|
+| Keychron K1 Pro | `jbanaszczyk/k1_pro/ansi/rgb`       | STM32L432 | CKBT51 (UART)    | stm32-dfu  |
+| Keychron K1 v6  | `jbanaszczyk/k1_version_6/ansi/rgb` | WB32F3G71 | LKBT51 (SPI)     | wb32-dfu   |
+
+Both keyboards use the community layout `tkl_ansi`, so one keymap serves both.
+
+### Origin
+
+The hardware code comes from Keychron's QMK
+fork, [github.com/Keychron/qmk_firmware](https://github.com/Keychron/qmk_firmware):
+
+| Branch       | Used for                                                             |
+|--------------|----------------------------------------------------------------------|
+| `wls_2025q1` | K1 Pro, CKBT51 protocol; K1 v6 in part                               |
+| `2025q3`     | K1 v6 in part (only this keyboard is on the branch), LKBT51 protocol |
+
+The K1 v6 is a mix of both branches: Bluetooth, pin assignments and the rest were taken from whichever fitted.
+
+The fork is based on a very old QMK. Only the hardware-specific code and the module protocols came over. Keychron's
+wireless stack (transport, report buffer, indicators, low power mode) is replaced by QMK's Bluetooth and connection
+subsystems, see `keyboards/jbanaszczyk/common/bluetooth/readme.md`.
+
+## Layout of the repository
+
+```text
+qmk.json                          userspace definition and build targets
+keyboards/jbanaszczyk/
+    info.json, config.h, rules.mk   shared by both keyboards
+    common/bluetooth/               Keychron Bluetooth stack (CKBT51, LKBT51), see its readme.md
+    common/snled27351_spi.*         LED driver on the SPI bus shared with LKBT51 (K1 v6)
+    k1_pro/, k1_version_6/          hardware, including the `default` keymaps
+users/jbanaszczyk/                my behaviour, shared by all keyboards (see its readme.md)
+layouts/tkl_ansi/jbanaszczyk/     my keymap
+modules/jbanaszczyk/              Community Modules (public ones are git submodules)
+```
+
+## Where the customizations live
+
+There are three levels, each with its own rules:
+
+1. **`keyboards/jbanaszczyk/`: hardware.** This is the port of the Keychron code to current QMK: matrix, LED
+   drivers, Bluetooth, indicators. The `default` keymap must build and behave sensibly without my personal modules,
+   so code that depends on a module is guarded with `#ifdef COMMUNITY_MODULE_..._ENABLE`.
+2. **`users/jbanaszczyk/` and `layouts/tkl_ansi/jbanaszczyk/`: my keyboard.** This is where my modules and
+   habits get wired together. It assumes every module is present and has no guards. Highlights:
+    - RightAlt layer with Polish letters, mouse keys and a long-press lock (made for use next to a trackball);
+    - Caps Word that handles Polish letters;
+    - dynamic macros with LED feedback; PLY while recording stops the recording and then plays the macro;
+    - secrets password guard: RightAlt + F9 locks it, an indicator LED flashes on every key while the password is being
+      typed;
+    - after 5 minutes idle and after every wake-up the keyboard resets to a known state: no layers, no mods, no
+      Caps Lock or Caps Word.
+3. **`modules/jbanaszczyk/`: Community Modules.** A module is a self-contained feature with its own hooks.
+    - *Public modules* each live in their own repository and are included here as git submodules.
+    - *Internal modules* live directly in this repository. They are too specific to my setup to publish.
+
+### Public modules
+
+| Module              | Purpose                                                                                                                        | Repository                                              |
+|---------------------|--------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------|
+| `led_state_machine` | Lets many parts of the firmware share a few status LEDs (on, off, flash, blink)                                                | `https://github.com/j.banaszczyk/qmk/led_state_machine` |
+| `help`              | Something like `--help` for the keyboard: it types its rarely used shortcuts, or its state, into an editor                     | `https://github.com/j.banaszczyk/qmk/help`              |
+| `chat_mode`         | Multi-line input in AI chats: Enter is automatically converted into Shift+Enter until you submit                               | `https://github.com/j.banaszczyk/qmk/chat_mode`         |
+| `secrets`           | Stores and retrieves passwords: uploaded over Raw HID, kept in EEPROM, typed by a key, optionally only after typing a password | `https://github.com/j.banaszczyk/qmk/secrets`           |
+
+Each module is checked out at `modules/jbanaszczyk/<name>` and documents itself in its own README.md.
+
+The keyboards themselves use `led_state_machine`, so the submodules are needed for every build, `default` included.
+
+## Setup
+
+The userspace sits next to a plain upstream checkout of QMK:
+
+```text
+<parent>/
+    qmk_firmware/    upstream QMK, unchanged
+    qmk/             this repository
+```
+
+```bash
+# This repository, with the modules
+git clone --recurse-submodules <url-of-this-repo> qmk
+# After a plain clone instead:
+git submodule update --init
+
+# Upstream QMK
+git clone https://github.com/qmk/qmk_firmware.git
+cd qmk_firmware && qmk git-submodule && cd ..
+
+# Link the two (run from <parent>)
+qmk config user.qmk_home="$(realpath qmk_firmware)"
+qmk config user.overlay_dir="$(realpath qmk)"
+
+qmk doctor
+qmk userspace-doctor
+```
+
+`user.overlay_dir` makes QMK look for `keyboards/`, `users/`, `layouts/` and `modules/` in this repository
+first. Nothing is copied into or changed in `qmk_firmware`.
+
+## Build
+
+```bash
+# Both keyboards with my keymap (the targets from qmk.json)
+qmk userspace-compile
+
+# One keyboard
+qmk compile -kb jbanaszczyk/k1_pro/ansi/rgb       -km jbanaszczyk
+qmk compile -kb jbanaszczyk/k1_version_6/ansi/rgb -km jbanaszczyk
+
+# The plain default keymap, to check that the hardware level still builds on its own
+qmk compile -kb jbanaszczyk/k1_pro/ansi/rgb       -km default
+qmk compile -kb jbanaszczyk/k1_version_6/ansi/rgb -km default
+```
+
+The firmware files (`jbanaszczyk_k1_pro_ansi_rgb_jbanaszczyk.bin`, ...) are copied to the root of this repository.
+Git ignores them.
+
+### Flash
+
+```bash
+qmk flash -kb jbanaszczyk/k1_pro/ansi/rgb       -km jbanaszczyk
+qmk flash -kb jbanaszczyk/k1_version_6/ansi/rgb -km jbanaszczyk
+```
+
+Bootloader entry differs between the two keyboards, see `keyboards/jbanaszczyk/<keyboard>/readme.md`.
+In my keymap, `QK_BOOT` is RightAlt + Esc.
+
+### CLion
+
+CLion opens a compilation database as a project:
+
+```bash
+qmk compile -kb jbanaszczyk/k1_version_6/ansi/rgb -km jbanaszczyk --compiledb
+```
+
+This writes `compile_commands.json` to the root of this repository as well. In CLion use *Open* on it, then *Open as
+Project*, then *Tools → Compilation Database → Change Project Root* to `<parent>`, so that `qmk_firmware` is part
+of the project. A database describes a single target: the active `#define`s are those of that keyboard and keymap.
+Generate it again when switching keyboards.
+
+## Updating
+
+```bash
+# Upstream QMK
+cd ../qmk_firmware && git pull && qmk git-submodule
+
+# Public modules to their latest commits
+git submodule update --remote
+```
+
+## Plans
+
+- More modules, public and internal.
+- A third keyboard: Naked60BMP. It currently runs on a Pro Micro, whose flash is too small for this setup. I'll
+  solder in an RP2040 Pro Micro pin replacement and build it with QMK's controller converter (`CONVERT_TO`).
