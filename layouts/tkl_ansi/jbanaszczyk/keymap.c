@@ -56,7 +56,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______,  _______,  _______,                                _______,                                _______,  _______,  _______,  _______,   KC_MUTE,    KC_VOLD,  KC_MPLY),
 
     [WIN_PL] = LAYOUT_tkl_ansi(
-        QK_BOOT,            HLP_KEY,  HLP_ST,   CHM_TOG,  XXXXXXX,  SEC_CLR,  SEC_3,    SEC_2,    SEC_1,    XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,   _______,    KC_PWR,   KC_SLEP,
+        QK_BOOT,            HLP_KEY,  HLP_ST,   CHM_TOG,  XXXXXXX,  SEC_CLR,  SEC_3,    SEC_2,    SEC_1,    SEC_LCK,  XXXXXXX,  XXXXXXX,  XXXXXXX,   _______,    KC_PWR,   KC_SLEP,
         XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  _______,   EE_CLR,     XXXXXXX,  DB_TOGG,
         _______,  XXXXXXX,  XXXXXXX,  PL_EOGO,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  PL_OACU,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,   XXXXXXX,    XXXXXXX,  XXXXXXX,
         _______,  PL_AOGO,  PL_SACU,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  XXXXXXX,  PL_LSTR,  MS_BTN2,  MS_BTN3,            _______,

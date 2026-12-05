@@ -26,6 +26,9 @@ static led_states_token_t power_on_led_token;
 #    ifdef DYNAMIC_MACRO_ENABLE
 static led_states_token_t macro_recording_led_token;
 #endif
+#    ifdef COMMUNITY_MODULE_SECRETS_ENABLE
+static led_states_token_t secrets_led_token;
+#    endif
 
 #endif
 
@@ -41,8 +44,34 @@ void keyboard_post_init_user(void) {
 #    ifdef DYNAMIC_MACRO_ENABLE
     macro_recording_led_token = led_states_allocate();
 #    endif
+#    ifdef COMMUNITY_MODULE_SECRETS_ENABLE
+    secrets_led_token = led_states_allocate();
+#    endif
 #endif
 }
+
+// ---- Secrets password guard --------------------------------------------------------------------
+// Flash on the play key and on every key of the password, blink twice when given up, three times when locked.
+
+#if defined(COMMUNITY_MODULE_SECRETS_ENABLE) && defined(COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE)
+void secrets_guard_event_user(secrets_guard_event_t event) {
+    switch (event) {
+        case SECRETS_GUARD_START:
+        case SECRETS_GUARD_KEY:
+            led_states_flash(secrets_led_token);
+            break;
+        case SECRETS_GUARD_CANCEL:
+            led_states_blink(secrets_led_token, 2);
+            break;
+        case SECRETS_GUARD_LOCKED:
+            led_states_blink(secrets_led_token, 3);
+            break;
+        case SECRETS_GUARD_MATCH:
+            led_states_off(secrets_led_token);
+            break;
+    }
+}
+#endif
 
 // ---- Diagnostics -------------------------------------------------------------------------------
 
@@ -194,6 +223,10 @@ static void reset_transient_state(void) {
 
 #ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
     chat_mode_reset();
+#endif
+
+#ifdef COMMUNITY_MODULE_SECRETS_ENABLE
+    secrets_reset();
 #endif
 }
 
