@@ -1,59 +1,58 @@
 #include QMK_KEYBOARD_H
 #include "print.h"
 
-#ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
-#    include "chat_mode.h"
+#ifndef COMMUNITY_MODULE_CHAT_MODE_ENABLE
+#error "CHAT_MODE module is required"
 #endif
 
-#ifdef COMMUNITY_MODULE_HELP_ENABLE
-#    include "help.h"
+#ifndef COMMUNITY_MODULE_HELP_ENABLE
+#error "HELP modules is required"
 #endif
 
-#ifdef COMMUNITY_MODULE_SECRETS_ENABLE
-#    include "secrets.h"
-
-void raw_hid_receive(uint8_t *data, uint8_t length) {
-    uprintf("Raw HID RX: %u\n", length);
-    secrets_raw_hid_receive(data, length);
-}
-
+#ifndef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
+#error "LED_STATE_MACHINE modules is required"
 #endif
 
-#ifdef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
-#    include "led_state_machine.h"
+#ifndef COMMUNITY_MODULE_SECRETS_ENABLE
+#error "SECRETS modules is required"
+#endif
+
+#ifndef DYNAMIC_MACRO_ENABLE
+#error "DYNAMIC_MACRO feature is required"
+#endif
+
+#ifndef CAPS_WORD_ENABLE
+#error "CAPS_WORD feature is required"
+#endif
+
+#include "chat_mode.h"
+#include "help.h"
+#include "secrets.h"
+#include "led_state_machine.h"
 
 static led_states_token_t power_on_led_token;
-#    ifdef DYNAMIC_MACRO_ENABLE
 static led_states_token_t macro_recording_led_token;
-#endif
-#    ifdef COMMUNITY_MODULE_SECRETS_ENABLE
 static led_states_token_t secrets_led_token;
-#    endif
 
-#endif
 
 // ---- Init --------------------------------------------------------------------------------------
 
 void keyboard_post_init_user(void) {
     debug_enable = true;
 
-#ifdef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
     power_on_led_token = led_states_allocate();
     led_states_flash(power_on_led_token);
-
-#    ifdef DYNAMIC_MACRO_ENABLE
     macro_recording_led_token = led_states_allocate();
-#    endif
-#    ifdef COMMUNITY_MODULE_SECRETS_ENABLE
     secrets_led_token = led_states_allocate();
-#    endif
-#endif
 }
 
 // ---- Secrets password guard --------------------------------------------------------------------
 // Flash on the play key and on every key of the password, blink twice when given up, three times when locked.
 
-#if defined(COMMUNITY_MODULE_SECRETS_ENABLE) && defined(COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE)
+void raw_hid_receive(uint8_t *data, uint8_t length) {
+    secrets_raw_hid_receive(data, length);
+}
+
 void secrets_guard_event_user(secrets_guard_event_t event) {
     switch (event) {
         case SECRETS_GUARD_START:
@@ -71,7 +70,6 @@ void secrets_guard_event_user(secrets_guard_event_t event) {
             break;
     }
 }
-#endif
 
 // ---- Diagnostics -------------------------------------------------------------------------------
 
@@ -93,13 +91,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 static bool macro_recording = false;
 
-#ifdef COMMUNITY_MODULE_SECRETS_ENABLE
 // Never record a secret playback or erase trigger into a macro.
 bool dynamic_macro_valid_key_user(uint16_t keycode, keyrecord_t *record) {
-    dprintf("dynamic_macro_valid_key_user\n");
     return !secrets_is_keycode(keycode);
 }
-#endif
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (!pre_process_record_keymap(keycode, record)) {
@@ -115,7 +110,6 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 bool dynamic_macro_record_start_user(int8_t direction) {
-    dprintf("dynamic_macro_record_start_user\n");
     macro_recording = true;
     led_states_flash(macro_recording_led_token);
     return true;
@@ -128,8 +122,6 @@ bool dynamic_macro_record_end_user(int8_t direction) {
 }
 
 bool dynamic_macro_record_key_user(int8_t direction, keyrecord_t *record) {
-    dprintf("dynamic_macro_record_key_user\n");
-
     if (record->event.pressed) {
         led_states_flash(macro_recording_led_token);
     }
@@ -137,8 +129,6 @@ bool dynamic_macro_record_key_user(int8_t direction, keyrecord_t *record) {
 }
 
 // ---- Word caps --------------------------------------------------------------------------------
-
-#ifdef CAPS_WORD_ENABLE
 
 #include "keymap_extras/keymap_polish.h"
 
@@ -148,8 +138,6 @@ void caps_word_set_user(bool active) {
     led_update_ports(host_keyboard_led_state());
     if (active) {
         caps_word_position = 0;
-    } else {
-        // Do something when Caps Word deactivates.
     }
 }
 
@@ -192,8 +180,6 @@ bool caps_word_press_user(uint16_t keycode) {
     }
 }
 
-#endif
-
 // ---- Dip switch --------------------------------------------------------------------------------
 // Keychron's Win/Mac switch is unused by the keymap; working idea: switch on = RGB off.
 
@@ -217,24 +203,15 @@ static void reset_transient_state(void) {
     layer_clear();
     default_layer_set(1UL << 0);
 
-#ifdef CAPS_WORD_ENABLE
     caps_word_off();
-#endif
-
-#ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
     chat_mode_reset();
-#endif
-
-#ifdef COMMUNITY_MODULE_SECRETS_ENABLE
     secrets_reset();
-#endif
 }
 
 // After a period of inactivity bring the keyboard back to a known state: no stuck modifiers,
 // no active layers, Caps Lock off.
 static bool idle_reset_done = false;
 
-#ifdef CAPS_WORD_ENABLE
 static void enforce_caps_lock_off(void) {
     static bool detected = false;
     static bool toggle_sent = false;
@@ -256,13 +233,10 @@ static void enforce_caps_lock_off(void) {
         tap_code(KC_CAPS);
     }
 }
-#endif
 
 void housekeeping_task_user(void) {
-
-#ifdef CAPS_WORD_ENABLE
     enforce_caps_lock_off();
-#endif
+
     if (last_input_activity_elapsed() < IDLE_RESET_TIMEOUT_MS) {
         idle_reset_done = false;
         return;
