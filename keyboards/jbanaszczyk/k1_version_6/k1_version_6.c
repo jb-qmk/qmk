@@ -29,6 +29,10 @@ static const led_states_hardware_t led_states_hardware[] = {
 
 static led_states_token_t caps_lock_token;
 
+// led_state_machine owns the CAPS LED pin, set up by led_states_init() in keyboard_pre_init_kb().
+// The core's weak version would write it again from keyboard_init(), behind the module's back.
+void led_init_ports(void) {}
+
 void led_update_ports(led_t led_state) {
     bool active = led_state.caps_lock;
 #ifdef CAPS_WORD_ENABLE
