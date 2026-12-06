@@ -65,17 +65,17 @@ There are three levels, each with its own rules:
     - after 5 minutes idle and after every wake-up the keyboard resets to a known state: no layers, no mods, no
       Caps Lock or Caps Word.
 3. **`modules/jbanaszczyk/`: Community Modules.** A module is a self-contained feature with its own hooks.
-    - *Public modules* each live in their own repository and are included here as git submodules.
-    - *Internal modules* live directly in this repository. They are too specific to my setup to publish.
+    - **Standalone modules** each live in their own repository and are included here as git submodules.
+    - **Userspace-specific modules** live directly in this repository. They are too specific to my setup to publish.
 
-### Public modules
+### Standalone modules
 
-| Module              | Purpose                                                                                                                        | Repository                                              |
-|---------------------|--------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------|
-| `led_state_machine` | Lets many parts of the firmware share a few status LEDs (on, off, flash, blink)                                                | `https://github.com/j.banaszczyk/qmk/led_state_machine` |
-| `help`              | Something like `--help` for the keyboard: it types its rarely used shortcuts, or its state, into an editor                     | `https://github.com/j.banaszczyk/qmk/help`              |
-| `chat_mode`         | Multi-line input in AI chats: Enter is automatically converted into Shift+Enter until you submit                               | `https://github.com/j.banaszczyk/qmk/chat_mode`         |
-| `secrets`           | Stores and retrieves passwords: uploaded over Raw HID, kept in EEPROM, typed by a key, optionally only after typing a password | `https://github.com/j.banaszczyk/qmk/secrets`           |
+| Module              | Purpose                                                                                                                        | Repository                                               |
+|---------------------|--------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
+| `led_state_machine` | Lets many parts of the firmware share a few status LEDs (on, off, flash, blink)                                                | https://github.com/jb-qmk/led_state_machine |
+| `help`              | Something like `--help` for the keyboard: it types its rarely used shortcuts, or its state, into an editor                     | https://github.com/jb-qmk/help              |
+| `chat_mode`         | Multi-line input in AI chats: Enter is automatically converted into Shift+Enter until you submit                               | https://github.com/jb-qmk/chat_mode         |
+| `secrets`           | Stores and retrieves passwords: uploaded over Raw HID, kept in EEPROM, typed by a key, optionally only after typing a password | https://github.com/jb-qmk/secrets           |
 
 Each module is checked out at `modules/jbanaszczyk/<name>` and documents itself in its own README.md.
 
@@ -87,33 +87,36 @@ The userspace sits next to a plain upstream checkout of QMK:
 
 ```text
 <parent>/
-    qmk_firmware/    upstream QMK, unchanged
+    qmk_firmware/    upstream QMK, + one symlink
     qmk/             this repository
 ```
 
+The following instructions assume a working QMK CLI.
+
 ```bash
-# This repository, with the modules
-git clone --recurse-submodules <url-of-this-repo> qmk
-# After a plain clone instead:
-git submodule update --init
-
+# Clone both repositories to <parent>
+cd <parent>
+# This repository, with the modules 
+git clone --recurse-submodules https://github.com/jb-qmk/qmk qmk
 # Upstream QMK
-git clone https://github.com/qmk/qmk_firmware.git
-cd qmk_firmware && qmk git-submodule && cd ..
+git clone --recurse-submodules https://github.com/qmk/qmk_firmware.git qmk_firmware
 
-# Tell qmk where both live (run from <parent>)
-qmk config user.qmk_home="$(realpath qmk_firmware)"
-qmk config user.overlay_dir="$(realpath qmk)"
+# Everything else run from qmk/
+cd qmk
+
+# Tell qmk where both live
+qmk config user.qmk_home="$(realpath -e ../qmk_firmware)"
+qmk config user.overlay_dir="$(realpath -e .)"
 
 # Make the keyboards visible to QMK
-ln -s ../../qmk/keyboards/jbanaszczyk qmk_firmware/keyboards/jbanaszczyk
-echo /keyboards/jbanaszczyk >> qmk_firmware/.git/info/exclude
+ln -s ../../qmk/keyboards/jbanaszczyk ../qmk_firmware/keyboards/jbanaszczyk
+echo /keyboards/jbanaszczyk >> ../qmk_firmware/.git/info/exclude
 
 qmk doctor
 qmk userspace-doctor
 ```
 
-All three steps are needed before anything builds:
+The setup works as follows:
 
 - `user.qmk_home` and `user.overlay_dir` end up in `~/.config/qmk/qmk.ini`. With them QMK finds `users/`,
   `layouts/` and `modules/` in this repository.
@@ -167,26 +170,26 @@ Generate it again when switching keyboards.
 
 ```bash
 # Upstream QMK
-cd ../qmk_firmware && git pull && qmk git-submodule
+cd ../qmk_firmware && git pull && qmk git-submodule && cd ../qmk
 
-# Public modules to their latest commits
+# Standalone modules to their latest commits
 git submodule update --remote
 ```
 
 ## Plans
 
-- More modules, public and internal.
+- More modules, standalone and userspace-specific.
 - A third keyboard: Naked60BMP. It currently runs on a Pro Micro, whose flash is too small for this setup. I'll
   solder in an RP2040 Pro Micro pin replacement and build it with QMK's controller converter (`CONVERT_TO`).
 
-## some notes
-
-### Compile-time dependencies
+## Compile-time dependencies
 
 Personal userspace and keymaps constitute a single supported feature configuration.
 
 Required modules and QMK features are validated centrally through compile-time checks in `requirements.h`.
 
-Implementation code assumes that all declared dependencies are available. Conditional compilation must not be used to support alternative feature configurations that are not explicitly maintained and tested.
+Implementation code assumes that all declared dependencies are available. Conditional compilation must not be used to
+support alternative feature configurations that are not explicitly maintained and tested.
 
-Keyboard implementations and reusable community modules retain conditional compilation where necessary to support their documented configurations.
+Keyboard implementations and reusable community modules retain conditional compilation where necessary to support their
+documented configurations.

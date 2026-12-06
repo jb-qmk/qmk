@@ -1,26 +1,6 @@
 
-# TODO: `~/DM/repo/qmk`
-
-Ten plik zapisuje ustalenia z rozmów z AI, pisane bez kompilacji. Traktować jako sugestie, nie specyfikację.
-
-Zaimplementowane inaczej, niż zapisano poniżej:
-- Caps: `CW_TOGG` przy włączonym Caps Locku tylko wyłącza Caps Lock i nie włącza Caps Worda; Caps Lock nie jest zwalniany przy włączeniu Caps Worda.
-- `endless`: `count == 0` traktowane jako 1, nie jako wyłączenie diody.
-- `keymap.c`: guardy `#ifdef COMMUNITY_MODULE_*` zostają.
-- `dynamic_macro` zostaje w `features` w `keymap.json`.
-
 Wartości `*_BLINK_COUNT` dobierasz sam. Nie znam limitów czasu parowania ani ponownego łączenia w modułach CKBT51 i
 LKBT51. W kodzie stałe istnieją z wartością 10 (placeholder).
-
-## C. Projekt
-
-**9. Pin CAPS z jednym pisarzem. Na później.** W `k1_*.c`, wewnątrz istniejącego bloku
-`#ifdef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE`:
-
-```c
-// led_state_machine owns the CAPS LED pin, set up by led_states_init() in keyboard_pre_init_kb()
-void led_init_ports(void) {}
-```
 
 ## D. Dokumentacja
 

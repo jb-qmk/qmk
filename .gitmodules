@@ -1,0 +1,12 @@
+[submodule "modules/jbanaszczyk/chat_mode"]
+	path = modules/jbanaszczyk/chat_mode
+	url = https://github.com/jb-qmk/chat_mode.git
+[submodule "modules/jbanaszczyk/help"]
+	path = modules/jbanaszczyk/help
+	url = https://github.com/jb-qmk/help.git
+[submodule "modules/jbanaszczyk/led_state_machine"]
+	path = modules/jbanaszczyk/led_state_machine
+	url = https://github.com/jb-qmk/led_state_machine.git
+[submodule "modules/jbanaszczyk/secrets"]
+	path = modules/jbanaszczyk/secrets
+	url = https://github.com/jb-qmk/secrets.git
