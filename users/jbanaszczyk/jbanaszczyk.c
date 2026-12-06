@@ -29,9 +29,10 @@
 #include "help.h"
 #include "secrets.h"
 #include "led_state_machine.h"
+#include "macro_feedback.h"
+#include "caps.h"
 
 static led_states_token_t power_on_led_token;
-static led_states_token_t macro_recording_led_token;
 static led_states_token_t secrets_led_token;
 
 
@@ -42,7 +43,6 @@ void keyboard_post_init_user(void) {
 
     power_on_led_token = led_states_allocate();
     led_states_flash(power_on_led_token);
-    macro_recording_led_token = led_states_allocate();
     secrets_led_token = led_states_allocate();
 }
 
@@ -94,95 +94,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 // ---- Dynamic macros ----------------------------------------------------------------------------
 // Feedback on the indicator LED: long flash = start, short flash per recorded key, double flash = end.
 
-static bool macro_recording = false;
-
 // Never record a secret playback or erase trigger into a macro.
 bool dynamic_macro_valid_key_user(uint16_t keycode, keyrecord_t *record) {
     return !secrets_is_keycode(keycode);
-}
-
-bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
-    if (!pre_process_record_keymap(keycode, record)) {
-        return false;
-    }
-    if (record->event.pressed) {
-        if (macro_recording && (keycode == DM_PLY1 || keycode == DM_PLY2)) {
-            dynamic_macro_stop_recording();
-            return false;
-        }
-    }
-    return true;
-}
-
-bool dynamic_macro_record_start_user(int8_t direction) {
-    macro_recording = true;
-    led_states_flash(macro_recording_led_token);
-    return true;
-}
-
-bool dynamic_macro_record_end_user(int8_t direction) {
-    macro_recording = false;
-    led_states_blink(macro_recording_led_token, 2);
-    return true;
-}
-
-bool dynamic_macro_record_key_user(int8_t direction, keyrecord_t *record) {
-    if (record->event.pressed) {
-        led_states_flash(macro_recording_led_token);
-    }
-    return true;
-}
-
-// ---- Word caps --------------------------------------------------------------------------------
-
-#include "keymap_extras/keymap_polish.h"
-
-static uint16_t caps_word_position = 0;
-
-void caps_word_set_user(bool active) {
-    led_update_ports(host_keyboard_led_state());
-    if (active) {
-        caps_word_position = 0;
-    }
-}
-
-bool caps_word_press_user(uint16_t keycode) {
-    switch (keycode) {
-        case KC_BSPC:
-        case KC_LEFT:
-            if (caps_word_position == 0) {
-                return false;
-            }
-
-            --caps_word_position;
-            return true;
-
-        case KC_A ... KC_Z:
-        case KC_MINS:
-        case PL_AOGO:
-        case PL_CACU:
-        case PL_EOGO:
-        case PL_LSTR:
-        case PL_NACU:
-        case PL_OACU:
-        case PL_SACU:
-        case PL_ZDOT:
-        case PL_ZACU:
-            add_weak_mods(MOD_BIT(KC_LSFT));
-            ++caps_word_position;
-            return true;
-
-        case KC_1 ... KC_0:
-        case KC_UNDS:
-            ++caps_word_position;
-            return true;
-
-        case KC_DEL:
-            return true;
-
-        default:
-            return false;
-    }
 }
 
 // ---- Dip switch --------------------------------------------------------------------------------
@@ -204,12 +118,12 @@ bool dip_switch_update_user(uint8_t index, bool active) {
 // ---- Reset of transient state ------------------------------------------------------------------
 
 static void reset_transient_state(void) {
-    dynamic_macro_stop_recording();
+    macro_feedback_reset();
     clear_keyboard();
     layer_clear();
     default_layer_set(1UL << 0);
 
-    caps_word_off();
+    caps_reset();
     chat_mode_reset();
     secrets_reset();
 }
@@ -219,6 +133,7 @@ static void reset_transient_state(void) {
 static bool idle_reset_done = false;
 
 void housekeeping_task_user(void) {
+    caps_task();
     if (last_input_activity_elapsed() < IDLE_RESET_TIMEOUT_MS) {
         idle_reset_done = false;
         return;
@@ -229,6 +144,7 @@ void housekeeping_task_user(void) {
     idle_reset_done = true;
     reset_transient_state();
 }
+
 
 void suspend_wakeup_init_user(void) {
     reset_transient_state();

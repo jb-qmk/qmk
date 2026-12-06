@@ -49,7 +49,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [WIN_FN] = LAYOUT_tkl_ansi(
         _______,            _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   DM_RSTP,    DM_REC1,  DM_REC2,
-        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,    _______,  _______,
+        _______,  BT_PRF1,  BT_PRF2,  BT_PRF3,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,    _______,  _______,
         RM_TOGG,  RM_NEXT,  RM_VALU,  RM_HUEU,  RM_SATU,  RM_SPDU,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,    _______,  _______,
         _______,  RM_PREV,  RM_VALD,  RM_HUED,  RM_SATD,  RM_SPDD,  _______,  _______,  _______,  _______,  _______,  _______,            _______,
         _______,            _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,               KC_VOLU,
@@ -202,6 +202,7 @@ void keyboard_post_init_help_user(void) {
     help_register_string("USB state", help_get_usb_state);
     help_register_string("USB protocol", help_get_usb_protocol);
 #ifdef HELP_KEYCHRON_BLUETOOTH
+    help_register_key("Fn: 1, 2, 3", "Bluetooth host: tap connects, hold pairs");
     help_register_string("Bluetooth", help_get_bluetooth_state);
 #endif
 #ifdef BATTERY_ENABLE

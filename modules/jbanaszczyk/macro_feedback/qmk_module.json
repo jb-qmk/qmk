@@ -1,0 +1,6 @@
+{
+  "module_name": "Macro Feedback",
+  "maintainer": "jbanaszczyk",
+  "license": "BSL-1.0",
+  "features": { "dynamic_macro": true }
+}

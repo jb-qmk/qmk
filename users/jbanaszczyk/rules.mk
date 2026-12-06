@@ -3,7 +3,7 @@
 #   keyboards/jbanaszczyk/<kb>/info.json       - hardware specific (e.g. dip_switch)
 #   layouts/tkl_ansi/jbanaszczyk/keymap.json   - this keymap only, together with its modules
 
-SRC += jbanaszczyk.c
+SRC += jbanaszczyk.c caps.c
 
 RAW_ENABLE = yes
 

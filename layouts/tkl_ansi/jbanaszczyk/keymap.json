@@ -2,7 +2,8 @@
   "modules": [
     "jbanaszczyk/chat_mode",
     "jbanaszczyk/help",
-    "jbanaszczyk/secrets"
+    "jbanaszczyk/secrets",
+    "jbanaszczyk/macro_feedback"
   ],
   "config": {
     "features": {

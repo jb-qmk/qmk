@@ -600,7 +600,9 @@ void host_disconnect_active_driver_kb(connection_host_t host) {
  * Housekeeping
  * ------------------------------------------------------------------------- */
 
+#define PAIRING_BLINK_COUNT 10
 #define PAIRING_BLINK_HALF_PERIOD_MS 1000
+#define RECONNECTING_BLINK_COUNT 10
 #define RECONNECTING_BLINK_HALF_PERIOD_MS 100
 #define CONNECTED_INDICATION_MS 2000
 
@@ -622,10 +624,10 @@ static void indicator_task(void) {
 
     switch (bt_state) {
         case KEYCHRON_BT_PAIRING:
-            led_states_blink_with(indication_token, 10, PAIRING_BLINK_HALF_PERIOD_MS, PAIRING_BLINK_HALF_PERIOD_MS);
+            led_states_blink_with(indication_token, PAIRING_BLINK_COUNT, PAIRING_BLINK_HALF_PERIOD_MS, PAIRING_BLINK_HALF_PERIOD_MS);
             break;
         case KEYCHRON_BT_RECONNECTING:
-            led_states_blink_with(indication_token, 10, RECONNECTING_BLINK_HALF_PERIOD_MS, RECONNECTING_BLINK_HALF_PERIOD_MS);
+            led_states_blink_with(indication_token, RECONNECTING_BLINK_COUNT, RECONNECTING_BLINK_HALF_PERIOD_MS, RECONNECTING_BLINK_HALF_PERIOD_MS);
             break;
         case KEYCHRON_BT_CONNECTED: {
             const uint32_t connected_for = timer_elapsed32(state_time);

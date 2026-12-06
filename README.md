@@ -16,6 +16,8 @@ This is a personal setup, not a contribution to QMK. It is tailored to the keybo
 
 Both keyboards use the community layout `tkl_ansi`, so one keymap serves both.
 
+Bluetooth is supported with up to 3 hosts, like in the original firmware.
+
 ### Origin
 
 The hardware code comes from Keychron's QMK
@@ -37,7 +39,7 @@ subsystems, see `keyboards/jbanaszczyk/common/bluetooth/readme.md`.
 ```text
 qmk.json                          userspace definition and build targets
 keyboards/jbanaszczyk/
-    info.json, config.h, rules.mk   shared by both keyboards
+    info.json, config.h             shared by both keyboards
     common/bluetooth/               Keychron Bluetooth stack (CKBT51, LKBT51), see its readme.md
     common/snled27351_spi.*         LED driver on the SPI bus shared with LKBT51 (K1 v6)
     k1_pro/, k1_version_6/          hardware, including the `default` keymaps
@@ -99,16 +101,26 @@ git submodule update --init
 git clone https://github.com/qmk/qmk_firmware.git
 cd qmk_firmware && qmk git-submodule && cd ..
 
-# Link the two (run from <parent>)
+# Tell qmk where both live (run from <parent>)
 qmk config user.qmk_home="$(realpath qmk_firmware)"
 qmk config user.overlay_dir="$(realpath qmk)"
+
+# Make the keyboards visible to QMK
+ln -s ../../qmk/keyboards/jbanaszczyk qmk_firmware/keyboards/jbanaszczyk
+echo /keyboards/jbanaszczyk >> qmk_firmware/.git/info/exclude
 
 qmk doctor
 qmk userspace-doctor
 ```
 
-`user.overlay_dir` makes QMK look for `keyboards/`, `users/`, `layouts/` and `modules/` in this repository
-first. Nothing is copied into or changed in `qmk_firmware`.
+All three steps are needed before anything builds:
+
+- `user.qmk_home` and `user.overlay_dir` end up in `~/.config/qmk/qmk.ini`. With them QMK finds `users/`,
+  `layouts/` and `modules/` in this repository.
+- QMK does not look for keyboards in a userspace, hence the symlink. It is relative, so it relies on the two
+  checkouts sitting side by side. The `exclude` line keeps it out of `git status` in `qmk_firmware`.
+
+Nothing else is copied into or changed in `qmk_firmware`.
 
 ## Build
 
