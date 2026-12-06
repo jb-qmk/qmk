@@ -83,6 +83,11 @@ __attribute__((weak)) bool process_record_keymap(uint16_t keycode, keyrecord_t *
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (keycode == CW_TOGG && record->event.pressed && host_keyboard_led_state().caps_lock) {
+        tap_code(KC_CAPS);
+        return false;
+    }
+
     return process_record_keymap(keycode, record);
 }
 
@@ -199,6 +204,7 @@ bool dip_switch_update_user(uint8_t index, bool active) {
 // ---- Reset of transient state ------------------------------------------------------------------
 
 static void reset_transient_state(void) {
+    dynamic_macro_stop_recording();
     clear_keyboard();
     layer_clear();
     default_layer_set(1UL << 0);
@@ -209,34 +215,10 @@ static void reset_transient_state(void) {
 }
 
 // After a period of inactivity bring the keyboard back to a known state: no stuck modifiers,
-// no active layers, Caps Lock off.
+// no active layers. Caps Lock is left alone, it may belong to another keyboard.
 static bool idle_reset_done = false;
 
-static void enforce_caps_lock_off(void) {
-    static bool detected = false;
-    static bool toggle_sent = false;
-    static uint32_t detected_at;
-
-    if (!host_keyboard_led_state().caps_lock) {
-        detected = false;
-        toggle_sent = false;
-        return;
-    }
-
-    if (!detected) {
-        detected = true;
-        detected_at = timer_read32();
-    }
-
-    if (!toggle_sent && timer_elapsed32(detected_at) >= 500) {
-        toggle_sent = true;
-        tap_code(KC_CAPS);
-    }
-}
-
 void housekeeping_task_user(void) {
-    enforce_caps_lock_off();
-
     if (last_input_activity_elapsed() < IDLE_RESET_TIMEOUT_MS) {
         idle_reset_done = false;
         return;
@@ -246,9 +228,6 @@ void housekeeping_task_user(void) {
     }
     idle_reset_done = true;
     reset_transient_state();
-    if (host_keyboard_led_state().caps_lock) {
-        tap_code(KC_CAPS);
-    }
 }
 
 void suspend_wakeup_init_user(void) {

@@ -5,7 +5,7 @@
 // Human readable RGB mode names in console / debug output (core: rgb_matrix_get_mode_name)
 #define RGB_MATRIX_MODE_NAME_ENABLE
 
-// After this much time without any key activity: release keys, drop layers, switch Caps Lock off
+// After this much time without any key activity: release keys, drop layers
 #ifndef IDLE_RESET_TIMEOUT_MS
 #    define IDLE_RESET_TIMEOUT_MS (5 * 60 * 1000)
 #endif

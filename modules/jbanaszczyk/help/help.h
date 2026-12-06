@@ -101,11 +101,12 @@ long help_get_rgb_brightness(void);
 static inline const char *help_get_rgb_mode_name(void) { return rgb_matrix_get_mode_name(rgb_matrix_get_mode()); }
 #endif
 
+static inline bool help_get_rgb_suspended(void) { return rgb_matrix_get_suspend_state(); }
+static inline bool help_get_rgb_active(void) { return rgb_matrix_is_enabled() && !rgb_matrix_get_suspend_state(); }
 static inline long help_get_rgb_hue(void) { return rgb_matrix_get_hue(); }
 static inline long help_get_rgb_saturation(void) { return rgb_matrix_get_sat(); }
 static inline long help_get_rgb_speed(void) { return rgb_matrix_get_speed(); }
 static inline unsigned long help_get_rgb_flags(void) { return rgb_matrix_get_flags(); }
-static inline bool help_get_rgb_suspended(void) { return rgb_matrix_get_suspend_state(); }
 #endif
 
 #ifdef CAPS_WORD_ENABLE

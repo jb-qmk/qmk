@@ -622,10 +622,10 @@ static void indicator_task(void) {
 
     switch (bt_state) {
         case KEYCHRON_BT_PAIRING:
-            led_states_blink_with(indication_token, PAIRING_BLINK_HALF_PERIOD_MS, PAIRING_BLINK_HALF_PERIOD_MS, 0);
+            led_states_blink_with(indication_token, 10, PAIRING_BLINK_HALF_PERIOD_MS, PAIRING_BLINK_HALF_PERIOD_MS);
             break;
         case KEYCHRON_BT_RECONNECTING:
-            led_states_blink_with(indication_token, RECONNECTING_BLINK_HALF_PERIOD_MS, RECONNECTING_BLINK_HALF_PERIOD_MS, 0);
+            led_states_blink_with(indication_token, 10, RECONNECTING_BLINK_HALF_PERIOD_MS, RECONNECTING_BLINK_HALF_PERIOD_MS);
             break;
         case KEYCHRON_BT_CONNECTED: {
             const uint32_t connected_for = timer_elapsed32(state_time);

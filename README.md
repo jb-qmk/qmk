@@ -166,3 +166,15 @@ git submodule update --remote
 - More modules, public and internal.
 - A third keyboard: Naked60BMP. It currently runs on a Pro Micro, whose flash is too small for this setup. I'll
   solder in an RP2040 Pro Micro pin replacement and build it with QMK's controller converter (`CONVERT_TO`).
+
+## some notes
+
+### Compile-time dependencies
+
+Personal userspace and keymaps constitute a single supported feature configuration.
+
+Required modules and QMK features are validated centrally through compile-time checks in `requirements.h`.
+
+Implementation code assumes that all declared dependencies are available. Conditional compilation must not be used to support alternative feature configurations that are not explicitly maintained and tested.
+
+Keyboard implementations and reusable community modules retain conditional compilation where necessary to support their documented configurations.

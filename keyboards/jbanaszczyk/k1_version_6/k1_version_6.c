@@ -30,10 +30,9 @@ static const led_states_hardware_t led_states_hardware[] = {
 static led_states_token_t caps_lock_token;
 
 void led_update_ports(led_t led_state) {
-#ifdef CAPS_WORD_ENABLE
-    bool active = is_caps_word_on();
-#else
     bool active = led_state.caps_lock;
+#ifdef CAPS_WORD_ENABLE
+    active = active || is_caps_word_on();
 #endif
 
     if (active) {

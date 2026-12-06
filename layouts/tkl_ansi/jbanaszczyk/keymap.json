@@ -1,5 +1,16 @@
 {
+  "modules": [
+    "jbanaszczyk/chat_mode",
+    "jbanaszczyk/help",
+    "jbanaszczyk/secrets"
+  ],
   "config": {
+    "features": {
+      "caps_word": true,
+      "console": true,
+      "dynamic_macro": true,
+      "mousekey": true
+    },
     "rgb_matrix": {
       "sleep": true,
       "animations": {

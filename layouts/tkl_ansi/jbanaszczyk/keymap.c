@@ -224,6 +224,8 @@ void keyboard_post_init_help_user(void) {
 #    ifdef RGB_MATRIX_MODE_NAME_ENABLE
     help_register_string("RGB animation", help_get_rgb_mode_name);
 #    endif
+    help_register_bool("RGB active", help_get_rgb_active);
+    help_register_bool("RGB suspend", help_get_rgb_suspended);
     help_register_long("RGB hue", NULL, help_get_rgb_hue);
     help_register_long("RGB saturation", NULL, help_get_rgb_saturation);
     help_register_long("RGB speed", NULL, help_get_rgb_speed);
