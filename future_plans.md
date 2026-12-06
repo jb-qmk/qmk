@@ -1,4 +1,4 @@
-
+ą
 Wartości `*_BLINK_COUNT` dobierasz sam. Nie znam limitów czasu parowania ani ponownego łączenia w modułach CKBT51 i
 LKBT51. W kodzie stałe istnieją z wartością 10 (placeholder).
 
@@ -17,18 +17,18 @@ Ustalona kolejność: **Secure → Enter w chat_mode → Key Lock → kolory war
 - Enter podświetlony, dopóki `chat_mode_is_active()`.
 - Błysk Entera przy Shift+Enter, gdy tryb jest już aktywny (to pod pamięć mięśniową). Wykrywanie w `pre_process_record_user()`, bo moduł chat_mode połyka Enter przed `process_record_user()`.
 
-### 19. Key Lock do przeciągania trackballem
-- `KEY_LOCK_ENABLE = yes` i `QK_LOCK` na WIN_PL obok przycisków myszy. `MS_BTN1` (0x00D1) to zwykły kod, więc Key Lock go utrzyma.
-- `QK_LOCK` trzeba dopisać do wyjątków blokady WIN_PL, bo ona połyka wszystko oprócz przycisków myszy i modyfikatorów.
-- `cancel_key_lock()` w `reset_transient_state()`, żeby po bezczynności nie został wciśnięty lewy przycisk.
-- Podświetlenie zablokowanego klawisza przez RGB pojedynczych klawiszy (moduł z punktu 17).
+### 19. Drag Lock do przeciągania trackballem
+- Przy zablokowanym WIN_PL Enter przełącza zatrzask lewego przycisku myszy. RightShift pozostaje dostępny dla polskich wielkich liter podczas chwilowego WIN_PL.
+- Fizyczne `.` i `/` działają jako lewy i prawy przycisk. Zwolnienie zatrzasku podczas trzymania `.` pozostawia lewy przycisk wciśnięty do puszczenia `.`.
+- Wyjście z WIN_PL zwalnia zatrzask. Pierwszy klawisz tekstowy działa według WIN_PL i zdejmuje blokadę warstwy.
+- Do zrobienia: podświetlenie Enter podczas aktywnego zatrzasku (punkt 17a).
 
 ### 17a. RGB pojedynczych klawiszy, roboczo moduł `key_lights`
 - **Widok warstwy:** na warstwie innej niż bazowa świecą tylko klawisze, które coś na niej robią, w kolorze według funkcji. Reszta jest czarna. Liczone automatycznie z keymapy (`KC_TRNS` i `KC_NO` gasną). Odpowiada na pytanie „gdzie są klawisze od RGB?”.
 - **API po kodzie klawisza** (`key_lights_set` i `key_lights_flash`): moduł sam znajduje pozycje, pod którymi kod teraz działa. Zastosowania:
     - Enter w chat_mode;
     - `DM_PLY1/2` na czerwono podczas nagrywania („wciśnij, żeby zakończyć”);
-    - zablokowany klawisz z Key Lock.
+    - Enter podczas aktywnego Drag Lock.
 - **Technicznie:** hak `rgb_matrix_indicators_advanced_<module>`, `rgb_matrix_set_color()` i `g_led_config.matrix_co[][]`.
 
 ### 17c. Ciemność po przełączniku DIP

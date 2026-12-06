@@ -35,6 +35,27 @@
 static led_states_token_t power_on_led_token;
 static led_states_token_t secrets_led_token;
 
+// ---- Generic hooks -----------------------------------------------------------------------------
+
+// Keymap-level hooks: the keymap owns the layer names, so layer-specific keys are handled there.
+
+__attribute__((weak)) void keyboard_post_init_keymap(void) {}
+
+__attribute__((weak)) bool pre_process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+    return true;
+}
+
+__attribute__((weak)) bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+    return true;
+}
+
+__attribute__((weak)) void post_process_record_keymap(uint16_t keycode, keyrecord_t *record) {}
+
+__attribute__((weak)) layer_state_t layer_state_set_keymap(layer_state_t state) {
+    return state;
+}
+
+__attribute__((weak)) void housekeeping_task_keymap(void) {}
 
 // ---- Init --------------------------------------------------------------------------------------
 
@@ -44,6 +65,30 @@ void keyboard_post_init_user(void) {
     power_on_led_token = led_states_allocate();
     led_states_flash(power_on_led_token);
     secrets_led_token = led_states_allocate();
+    keyboard_post_init_keymap();
+}
+
+
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (keycode == CW_TOGG && record->event.pressed && host_keyboard_led_state().caps_lock) {
+        tap_code(KC_CAPS);
+        return false;
+    }
+
+    return process_record_keymap(keycode, record);
+}
+
+bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    return pre_process_record_keymap(keycode, record);
+}
+
+void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    post_process_record_keymap(keycode, record);
+}
+
+layer_state_t layer_state_set_user(layer_state_t state) {
+    return layer_state_set_keymap(state);
 }
 
 // ---- Secrets password guard --------------------------------------------------------------------
@@ -69,26 +114,6 @@ void secrets_guard_event_user(secrets_guard_event_t event) {
             led_states_off(secrets_led_token);
             break;
     }
-}
-
-// ---- Diagnostics -------------------------------------------------------------------------------
-
-// Keymap-level hooks: the keymap owns the layer names, so layer-specific keys are handled there.
-__attribute__((weak)) bool pre_process_record_keymap(uint16_t keycode, keyrecord_t *record) {
-    return true;
-}
-
-__attribute__((weak)) bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
-    return true;
-}
-
-bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    if (keycode == CW_TOGG && record->event.pressed && host_keyboard_led_state().caps_lock) {
-        tap_code(KC_CAPS);
-        return false;
-    }
-
-    return process_record_keymap(keycode, record);
 }
 
 // ---- Dynamic macros ----------------------------------------------------------------------------
@@ -118,10 +143,13 @@ bool dip_switch_update_user(uint8_t index, bool active) {
 // ---- Reset of transient state ------------------------------------------------------------------
 
 static void reset_transient_state(void) {
+    dprintf("-- reset_transient_state -- %ld\n", timer_read32() / 1000UL);
     macro_feedback_reset();
+    layer_state_set_keymap(0);
     clear_keyboard();
     layer_clear();
     default_layer_set(1UL << 0);
+
 
     caps_reset();
     chat_mode_reset();
@@ -133,6 +161,7 @@ static void reset_transient_state(void) {
 static bool idle_reset_done = false;
 
 void housekeeping_task_user(void) {
+    housekeeping_task_keymap();
     caps_task();
     if (last_input_activity_elapsed() < IDLE_RESET_TIMEOUT_MS) {
         idle_reset_done = false;
@@ -144,7 +173,6 @@ void housekeeping_task_user(void) {
     idle_reset_done = true;
     reset_transient_state();
 }
-
 
 void suspend_wakeup_init_user(void) {
     reset_transient_state();

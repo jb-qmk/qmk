@@ -23,8 +23,8 @@
 // Index 0: BT LED, blue. Index 1: CAPS LED, blue.
 // Both keep one slot each for their labelled purpose.
 static const led_states_hardware_t led_states_hardware[] = {
-    {KEYCHRON_BT_LED_PIN, KEYCHRON_BT_LED_ON_STATE, 1},
-    {LED_CAPS_LOCK_PIN, LED_PIN_ON_STATE, 1},
+    {KEYCHRON_BT_LED_PIN, KEYCHRON_BT_LED_ON_STATE, 2},
+    {LED_CAPS_LOCK_PIN, LED_PIN_ON_STATE, 2},
 };
 
 static led_states_token_t caps_lock_token;
