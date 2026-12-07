@@ -53,8 +53,6 @@ static void configure_led_pin_and_turn_off(pin_t pin, bool on_state) {
 }
 
 void keyboard_pre_init_kb(void) {
-    configure_led_pin_and_turn_off(KEYCHRON_BT_LED_PIN, KEYCHRON_BT_LED_ON_STATE);
-    configure_led_pin_and_turn_off(LED_CAPS_LOCK_PIN, LED_PIN_ON_STATE);
     configure_led_pin_and_turn_off(BAT_LOW_LED_PIN, BAT_LOW_LED_PIN_ON_STATE);
 
 #ifdef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
