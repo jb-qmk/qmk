@@ -145,7 +145,6 @@ bool dip_switch_update_user(uint8_t index, bool active) {
 static void reset_transient_state(void) {
     dprintf("-- reset_transient_state -- %ld\n", timer_read32() / 1000UL);
     macro_feedback_reset();
-    layer_state_set_keymap(0);
     clear_keyboard();
     layer_clear();
     default_layer_set(1UL << 0);
