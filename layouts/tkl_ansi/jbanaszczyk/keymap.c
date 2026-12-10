@@ -46,8 +46,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [LAYER_FN] = LAYOUT_tkl_ansi(
         XXXXXXX,                  XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     DM_RSTP,     DM_REC1,     DM_REC2,
         XXXXXXX,     BT_PRF1,     BT_PRF2,     BT_PRF3,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,
-        RM_TOGG,     RM_NEXT,     RM_VALU,     RM_HUEU,     RM_SATU,     RM_SPDU,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,
-        XXXXXXX,     RM_PREV,     RM_VALD,     RM_HUED,     RM_SATD,     RM_SPDD,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,                  XXXXXXX,
+        RM_TOGG,     RM_NEXT,     RM_HUEU,     RM_SATU,     RM_VALU,     RM_SPDU,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,
+        XXXXXXX,     RM_PREV,     RM_HUED,     RM_SATD,     RM_VALD,     RM_SPDD,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,                  XXXXXXX,
         XXXXXXX,                  XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,                  XXXXXXX,                  KC_VOLU,
         XXXXXXX,     XXXXXXX,     XXXXXXX,                                            XXXXXXX,                                            XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     KC_MUTE,     KC_VOLD,     KC_MPLY)
 
@@ -91,8 +91,8 @@ void keyboard_post_init_help_user(void) {
     help_register_ulong("Debug flags", "0x%02lX", help_get_debug_mask);
     help_register_ulong("Keymap config", "0x%04lX", help_get_keymap_config);
 
-    help_register_long("Active layer", NULL, help_get_active_layer);
-    help_register_ulong("Layer mask", "0x%08lx", help_get_layer_mask);
+    // help_register_long("Active layer", NULL, help_get_active_layer);
+    // help_register_ulong("Layer mask", "0x%08lx", help_get_layer_mask);
 
     help_register_key("Fn: Up, Down", "Volume");
     help_register_key("Fn: Left, Right", "Mute, Play");
@@ -100,8 +100,8 @@ void keyboard_post_init_help_user(void) {
     help_register_key("RightAlt: PgUp", "Toggle debug mode");
     help_register_key("RightAlt: Insert", "Clear EEPROM");
 
-    help_register_string("Firmware", help_get_firmware_version);
-    help_register_string("Build date", help_get_build_date);
+    // help_register_string("Firmware", help_get_firmware_version);
+    // help_register_string("Build date", help_get_build_date);
     help_register_string("Keyboard", help_get_keyboard_name);
     help_register_string("Keymap", help_get_keymap_name);
 
@@ -128,9 +128,9 @@ void keyboard_post_init_help_user(void) {
     help_register_key("Fn: TAB", "RGB Toggle");
     help_register_key("Dip switch", "RGB Toggle");
     help_register_key("Fn: Q, A", "RGB animations");
-    help_register_key("Fn: W, S", "RGB brightness");
-    help_register_key("Fn: E, D", "RGB hue");
-    help_register_key("Fn: R, F", "RGB saturation");
+    help_register_key("Fn: W, S", "RGB hue / FX effect");
+    help_register_key("Fn: E, D", "RGB saturation");
+    help_register_key("Fn: R, F", "RGB brightness");
     help_register_key("Fn: T, G", "RGB speed");
 #    ifdef RGB_MATRIX_MODE_NAME_ENABLE
     help_register_string("RGB animation", help_get_rgb_mode_name);
@@ -146,9 +146,9 @@ void keyboard_post_init_help_user(void) {
     help_register_ulong("Matrix scan rate", "%lu Hz", help_get_matrix_scan_rate);
 #endif
 
-#ifdef NKRO_ENABLE
-    help_register_bool("NKRO active", help_get_nkro_active);
-#endif
+// #ifdef NKRO_ENABLE
+//     help_register_bool("NKRO active", help_get_nkro_active);
+// #endif
 
 #ifdef DYNAMIC_TAPPING_TERM_ENABLE
     help_register_long("Tapping term", "%ld ms", help_get_tapping_term);

@@ -10,3 +10,6 @@
 [submodule "modules/jbanaszczyk/secrets"]
 	path = modules/jbanaszczyk/secrets
 	url = https://github.com/jb-qmk/secrets.git
+[submodule "modules/getreuer"]
+	path = modules/getreuer
+	url = https://github.com/getreuer/qmk-modules.git

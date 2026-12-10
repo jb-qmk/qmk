@@ -32,7 +32,7 @@ clear, help, secrets, chat mode, power.
 ### Behaviour
 
 - **Hold** RightAlt: the layer is on while the key is held, like `MO()`.
-- **Lock**: hold RightAlt alone for at least `RALT_LAYER_LOCK_MS` (500 ms) and release. The layer stays on, so the
+- **Lock**: hold RightAlt alone for at least `RALT_LAYER_LOCK_MS` (half a second) and release. The layer stays on, so the
   mouse buttons can be used with one finger while the other hand is on the ball. The status LED blinks slowly.
 - **Unlock**: RightAlt again. Or simply start typing: the first key that is not a mouse key, a modifier or one of the
   `RA_*` keys still works as a key of this layer (a Polish letter, for example), and then the layer unlocks. No key
