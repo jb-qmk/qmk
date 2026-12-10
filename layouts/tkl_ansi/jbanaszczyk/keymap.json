@@ -11,6 +11,7 @@
     "features": {
       "caps_word": true,
       "console": true,
+      "deferred_exec": true,
       "dynamic_macro": true,
       "mousekey": true
     },
@@ -19,16 +20,16 @@
       "animations": {
         "solid_color":                  true,
         "breathing":                    true,
-        "cycle_out_in_dual":            true,
-        "rainbow_pinwheels":            true,
-        "flower_blooming":              true,
-        "hue_pendulum":                 true,
-        "pixel_rain":                   true,
-        "typing_heatmap":               true,
-        "digital_rain":                 true,
-        "solid_reactive_wide":          true,
-        "multisplash":                  true,
-        "riverflow":                    true
+        "cycle_out_in_dual":            false,
+        "rainbow_pinwheels":            false,
+        "flower_blooming":              false,
+        "hue_pendulum":                 false,
+        "pixel_rain":                   false,
+        "typing_heatmap":               false,
+        "digital_rain":                 false,
+        "solid_reactive_wide":          false,
+        "multisplash":                  false,
+        "riverflow":                    false
       }
     }
   }

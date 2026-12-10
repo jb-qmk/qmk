@@ -36,7 +36,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_LCTL,     KC_LWIN,     KC_LALT,                                            KC_SPC,                                             RA_LAYER,    KC_RGUI,     MO(LAYER_FN),KC_RCTL,     KC_LEFT,     KC_DOWN,     KC_RGHT),
 
     [LAYER_RALT] = LAYOUT_tkl_ansi(
-        QK_BOOT,                  HLP_KEY,     HLP_ST,      CHM_TOG,     _______,     SEC_CLR,     SEC_3,       SEC_2,       SEC_1,       SEC_LCK,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     KC_PWR,      KC_SLEP,
+        QK_BOOT,                  HLP_KEY,     HLP_ST,      _______,     _______,     SEC_CLR,     SEC_3,       SEC_2,       SEC_1,       SEC_LCK,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     KC_PWR,      KC_SLEP,
         _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     EE_CLR,      _______,     DB_TOGG,
         _______,     _______,     _______,     PL_EOGO,     _______,     _______,     _______,     _______,     _______,     PL_OACU,     _______,     _______,     _______,     _______,     _______,     _______,     _______,
         XXXXXXX,     PL_AOGO,     PL_SACU,     _______,     _______,     _______,     _______,     _______,     _______,     PL_LSTR,     MS_BTN2,     MS_BTN3,                  RA_DRAG_ENT,
@@ -47,7 +47,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         XXXXXXX,                  XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     DM_RSTP,     DM_REC1,     DM_REC2,
         XXXXXXX,     BT_PRF1,     BT_PRF2,     BT_PRF3,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,
         RM_TOGG,     RM_NEXT,     RM_HUEU,     RM_SATU,     RM_VALU,     RM_SPDU,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,
-        XXXXXXX,     RM_PREV,     RM_HUED,     RM_SATD,     RM_VALD,     RM_SPDD,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,                  XXXXXXX,
+        XXXXXXX,     RM_PREV,     RM_HUED,     RM_SATD,     RM_VALD,     RM_SPDD,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,                  CHM_TOG,
         XXXXXXX,                  XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,                  XXXXXXX,                  KC_VOLU,
         XXXXXXX,     XXXXXXX,     XXXXXXX,                                            XXXXXXX,                                            XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     KC_MUTE,     KC_VOLD,     KC_MPLY)
 
