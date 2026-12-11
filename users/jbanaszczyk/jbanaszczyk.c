@@ -45,13 +45,11 @@
 static led_states_token_t power_on_led_token;
 static led_states_token_t secrets_led_token;
 
-// RGB_STATES_KEYCODES(chat_mode_keys, KC_ENT);
-RGB_STATES_KEYCODES(chat_mode_keys, RA_DRAG_ENT, RA_DRAG_RSFT, MS_BTN2, MS_BTN3, MS_DOWN, MS_LEFT, MS_RGHT, MS_UP, RA_BTN1);
+RGB_STATES_KEYCODES(chat_mode_keys, KC_ENT);
 RGB_STATES_ANIMATION(chat_mode_color, 1000, {HSV_YELLOW}, {HSV_RED});
 static rgb_states_token_t chat_mode_rgb_token;
 
-RGB_STATES_ANIMATION(key_press_color, 0, {HSV_GREEN});
-static rgb_states_token_t key_press_rgb_token;
+//RGB_STATES_KEYCODES(chat_mode_keys, RA_DRAG_ENT, RA_DRAG_RSFT, MS_BTN2, MS_BTN3, MS_DOWN, MS_LEFT, MS_RGHT, MS_UP, RA_BTN1);
 
 // ---- Generic hooks -----------------------------------------------------------------------------
 
@@ -93,7 +91,6 @@ void keyboard_post_init_user(void) {
     led_states_flash(power_on_led_token);
     secrets_led_token = led_states_allocate();
     chat_mode_rgb_token = rgb_states_allocate_keycodes(&chat_mode_keys, &chat_mode_color);
-    key_press_rgb_token = rgb_states_allocate_position((keypos_t){0}, &key_press_color);
     keyboard_post_init_keymap();
 
     defer_exec(1000, startup_info, NULL);
@@ -109,10 +106,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
-    if (record->event.pressed) {
-        rgb_states_set_position(key_press_rgb_token, record->event.key);
-        rgb_states_flash(key_press_rgb_token);
-    }
     return pre_process_record_keymap(keycode, record);
 }
 
