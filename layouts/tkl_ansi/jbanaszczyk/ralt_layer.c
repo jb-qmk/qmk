@@ -3,6 +3,7 @@
 #include "keymap.h"
 #include "print.h"
 #include "led_state_machine.h"
+#include "rgb_state_machine.h"
 
 #ifndef RALT_LAYER_LOCK_MS
 #    define RALT_LAYER_LOCK_MS 600
@@ -21,6 +22,12 @@ static bool button_registered;
 
 static led_states_token_t led_token = LED_STATES_TOKEN_NONE;
 
+RGB_STATES_KEYCODES(ralt_mode_keys, RA_DRAG_ENT, RA_DRAG_RSFT, MS_BTN2, MS_BTN3, MS_DOWN, MS_LEFT, MS_RGHT, MS_UP,
+                    RA_BTN1);
+RGB_STATES_ANIMATION(ralt_mode_color, 4000, {HSV_YELLOW}, {HSV_GREEN});
+static rgb_states_token_t rgb_token;
+
+
 // ---- Feedback ----------------------------------------------------------------------------------
 
 typedef enum { INDICATOR_OFF, INDICATOR_LOCKED, INDICATOR_DRAG } indicator_t;
@@ -38,16 +45,19 @@ static void update_indicator(void) {
     switch (wanted) {
         case INDICATOR_OFF:
             led_states_off(led_token);
+            rgb_states_off(rgb_token);
             break;
         case INDICATOR_LOCKED:
             led_states_blink_with(led_token, LED_STATES_MAX_COUNT,
                                   3 * LED_STATES_DEFAULT_BLINK_ON_MS,
                                   3 * LED_STATES_DEFAULT_BLINK_OFF_MS);
+            rgb_states_on(rgb_token);
             break;
         case INDICATOR_DRAG:
             led_states_blink_with(led_token, LED_STATES_MAX_COUNT,
                                   LED_STATES_DEFAULT_BLINK_ON_MS,
                                   LED_STATES_DEFAULT_BLINK_OFF_MS);
+            // rgb_states_on(rgb_token);
             break;
     }
 }
@@ -152,6 +162,7 @@ static bool needs_layer_key_held(uint16_t keycode) {
 
 void keyboard_post_init_keymap(void) {
     led_token = led_states_allocate_reserved(RALT_LAYER_LED_STATES_INDEX);
+    rgb_token = rgb_states_allocate_keycodes(&ralt_mode_keys, &ralt_mode_color);
 }
 
 // A press dropped here reaches neither process_record of the modules nor the core.

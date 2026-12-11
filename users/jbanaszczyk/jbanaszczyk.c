@@ -46,7 +46,7 @@ static led_states_token_t power_on_led_token;
 static led_states_token_t secrets_led_token;
 
 RGB_STATES_KEYCODES(chat_mode_keys, KC_ENT);
-RGB_STATES_ANIMATION(chat_mode_color, 1000, {HSV_YELLOW}, {HSV_RED});
+RGB_STATES_ANIMATION(chat_mode_color, 4000, {HSV_YELLOW}, {HSV_RED});
 static rgb_states_token_t chat_mode_rgb_token;
 
 //RGB_STATES_KEYCODES(chat_mode_keys, RA_DRAG_ENT, RA_DRAG_RSFT, MS_BTN2, MS_BTN3, MS_DOWN, MS_LEFT, MS_RGHT, MS_UP, RA_BTN1);
