@@ -24,7 +24,7 @@ static led_states_token_t led_token = LED_STATES_TOKEN_NONE;
 
 RGB_STATES_KEYCODES(ralt_mode_keys, RA_DRAG_ENT, RA_DRAG_RSFT, MS_BTN2, MS_BTN3, MS_DOWN, MS_LEFT, MS_RGHT, MS_UP,
                     RA_BTN1);
-RGB_STATES_ANIMATION(ralt_mode_color, 4000, {HSV_YELLOW}, {HSV_GREEN});
+RGB_STATES_ANIMATION(ralt_mode_color, 4000, {HSV_YELLOW}, {HSV_RED});
 static rgb_states_token_t rgb_token;
 
 
@@ -57,7 +57,6 @@ static void update_indicator(void) {
             led_states_blink_with(led_token, LED_STATES_MAX_COUNT,
                                   LED_STATES_DEFAULT_BLINK_ON_MS,
                                   LED_STATES_DEFAULT_BLINK_OFF_MS);
-            // rgb_states_on(rgb_token);
             break;
     }
 }
