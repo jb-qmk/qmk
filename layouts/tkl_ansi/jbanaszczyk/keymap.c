@@ -88,8 +88,10 @@ void keyboard_post_init_help_user(void) {
 #endif
 
     help_register_ulong("Uptime", "%lu s", help_get_uptime);
-    help_register_ulong("Debug flags", "0x%02lX", help_get_debug_mask);
-    help_register_ulong("Keymap config", "0x%04lX", help_get_keymap_config);
+    // help_register_ulong("Debug flags", "0x%02lX", help_get_debug_mask);
+    // help_register_ulong("Keymap config", "0x%04lX", help_get_keymap_config);
+
+    help_register_ulong("Free core memory", "%lu", help_get_free_core_memory);
 
     // help_register_long("Active layer", NULL, help_get_active_layer);
     // help_register_ulong("Layer mask", "0x%08lx", help_get_layer_mask);
@@ -132,14 +134,14 @@ void keyboard_post_init_help_user(void) {
     help_register_key("Fn: E, D", "RGB saturation");
     help_register_key("Fn: R, F", "RGB brightness");
     help_register_key("Fn: T, G", "RGB speed");
+    help_register_bool("RGB active", help_get_rgb_active);
+    help_register_bool("RGB suspend", help_get_rgb_suspended);
 #    ifdef RGB_MATRIX_MODE_NAME_ENABLE
     help_register_string("RGB animation", help_get_rgb_mode_name);
 #    endif
-    help_register_bool("RGB active", help_get_rgb_active);
-    help_register_bool("RGB suspend", help_get_rgb_suspended);
     help_register_long("RGB hue", NULL, help_get_rgb_hue);
-    help_register_long("RGB saturation", NULL, help_get_rgb_saturation);
-    help_register_long("RGB speed", NULL, help_get_rgb_speed);
+    // help_register_long("RGB saturation", NULL, help_get_rgb_saturation);
+    // help_register_long("RGB speed", NULL, help_get_rgb_speed);
 #endif
 
 #ifdef DEBUG_MATRIX_SCAN_RATE

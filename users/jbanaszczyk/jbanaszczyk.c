@@ -13,6 +13,10 @@
 #error "LED_STATE_MACHINE modules is required"
 #endif
 
+#ifndef COMMUNITY_MODULE_RGB_STATE_MACHINE_ENABLE
+#error "RGB_STATE_MACHINE modules is required"
+#endif
+
 #ifndef COMMUNITY_MODULE_SECRETS_ENABLE
 #error "SECRETS modules is required"
 #endif
@@ -28,15 +32,23 @@
 #include "deferred_exec.h"
 #include "keymap_introspection.h"
 
+#include "led_state_machine.h"
+#include "rgb_state_machine.h"
 #include "chat_mode.h"
 #include "help.h"
 #include "secrets.h"
-#include "led_state_machine.h"
 #include "macro_feedback.h"
 #include "caps.h"
 
+#include "keymap.h"
+
 static led_states_token_t power_on_led_token;
 static led_states_token_t secrets_led_token;
+
+// RGB_STATES_KEYCODES(chat_mode_keys, KC_ENT);
+RGB_STATES_KEYCODES(chat_mode_keys, RA_DRAG_ENT, RA_DRAG_RSFT, MS_BTN2, MS_BTN3, MS_DOWN, MS_LEFT, MS_RGHT, MS_UP, RA_BTN1);
+RGB_STATES_ANIMATION(chat_mode_color, 0, {HSV_RED});
+static rgb_states_token_t chat_mode_rgb_token;
 
 // ---- Generic hooks -----------------------------------------------------------------------------
 
@@ -77,6 +89,7 @@ void keyboard_post_init_user(void) {
     power_on_led_token = led_states_allocate();
     led_states_flash(power_on_led_token);
     secrets_led_token = led_states_allocate();
+    chat_mode_rgb_token = rgb_states_allocate_keycodes(&chat_mode_keys, &chat_mode_color);
     keyboard_post_init_keymap();
 
     defer_exec(1000, startup_info, NULL);
@@ -103,37 +116,12 @@ layer_state_t layer_state_set_user(layer_state_t state) {
     return layer_state_set_keymap(state);
 }
 
-static long get_active_layer(void) {
-#ifndef NO_ACTION_LAYER
-    return get_highest_layer(layer_state | default_layer_state);
-#else
-    return get_highest_layer(default_layer_state);
-#endif
-}
-
-bool rgb_matrix_indicators_user(void) {
-#ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
+static void chat_mode_indication_task(void) {
     if (chat_mode_is_active()) {
-        // dprintf("chat mode active %ld\n", get_active_layer());
-        long active_layer = get_active_layer();
-        for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
-            for (uint8_t col = 0; col < MATRIX_COLS; col++) {
-                uint16_t keycode = keycode_at_keymap_location(active_layer, row, col);
-                if (keycode == KC_ENT) {
-                    uint8_t index = g_led_config.matrix_co[row][col];
-                    if (index != NO_LED) {
-                        rgb_matrix_set_color(index, 255, 0, 0);
-                    }
-                }
-            }
-        }
-
-        // for (int index = 0; index < 12; index++) {
-        //     rgb_matrix_set_color(index, 0, 255, 0);
-        // }
+        rgb_states_on(chat_mode_rgb_token);
+    } else {
+        rgb_states_off(chat_mode_rgb_token);
     }
-#endif
-    return false;
 }
 
 // ---- Secrets password guard --------------------------------------------------------------------
@@ -207,6 +195,9 @@ static bool idle_reset_done = false;
 void housekeeping_task_user(void) {
     housekeeping_task_keymap();
     caps_task();
+
+    chat_mode_indication_task();
+
     if (last_input_activity_elapsed() < IDLE_RESET_TIMEOUT_MS) {
         idle_reset_done = false;
         return;

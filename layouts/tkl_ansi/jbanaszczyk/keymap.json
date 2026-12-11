@@ -1,5 +1,7 @@
 {
   "modules": [
+    "jbanaszczyk/led_state_machine",
+    "jbanaszczyk/rgb_state_machine",
     "jbanaszczyk/chat_mode",
     "jbanaszczyk/help",
     "jbanaszczyk/secrets",
