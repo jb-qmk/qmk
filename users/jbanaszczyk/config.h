@@ -62,3 +62,5 @@
 #endif  // RGB_MATRIX_ENABLE
 
 #define LUMINO_NO_EEPROM
+
+#define RGB_STATES_NO_CIE

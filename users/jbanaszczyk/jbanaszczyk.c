@@ -40,17 +40,19 @@
 #include "macro_feedback.h"
 #include "caps.h"
 
-#include "keymap.h"
+#include "palettes/cerakey_palettes.h"
 
 static led_states_token_t power_on_led_token;
 static led_states_token_t secrets_led_token;
 
 RGB_STATES_KEYCODES(chat_mode_keys, KC_ENT);
-RGB_STATES_ANIMATION(chat_mode_color, 4000, {HSV_YELLOW}, {HSV_RED});
+CERAKEY_YELLOW_RED(chat_mode_color, 4000);
+
 static rgb_states_token_t chat_mode_rgb_token;
 
 //RGB_STATES_KEYCODES(chat_mode_keys, RA_DRAG_ENT, RA_DRAG_RSFT, MS_BTN2, MS_BTN3, MS_DOWN, MS_LEFT, MS_RGHT, MS_UP, RA_BTN1);
-
+//RGB_STATES_ANIMATION(chat_mode_color, 4000, {HSV_YELLOW}, {HSV_RED});
+//
 // ---- Generic hooks -----------------------------------------------------------------------------
 
 // Keymap-level hooks: the keymap owns the layer names, so layer-specific keys are handled there.

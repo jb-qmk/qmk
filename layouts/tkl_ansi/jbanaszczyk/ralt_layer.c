@@ -4,6 +4,7 @@
 #include "print.h"
 #include "led_state_machine.h"
 #include "rgb_state_machine.h"
+#include "palettes/cerakey_palettes.h"
 
 #ifndef RALT_LAYER_LOCK_MS
 #    define RALT_LAYER_LOCK_MS 600
@@ -24,9 +25,8 @@ static led_states_token_t led_token = LED_STATES_TOKEN_NONE;
 
 RGB_STATES_KEYCODES(ralt_mode_keys, RA_DRAG_ENT, RA_DRAG_RSFT, MS_BTN2, MS_BTN3, MS_DOWN, MS_LEFT, MS_RGHT, MS_UP,
                     RA_BTN1);
-RGB_STATES_ANIMATION(ralt_mode_color, 4000, {HSV_YELLOW}, {HSV_RED});
+CERAKEY_GREEN_BLUE(ralt_mode_color, 4000);
 static rgb_states_token_t rgb_token;
-
 
 // ---- Feedback ----------------------------------------------------------------------------------
 
