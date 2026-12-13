@@ -16,3 +16,6 @@
 [submodule "modules/jbanaszczyk/rgb_state_machine"]
 	path = modules/jbanaszczyk/rgb_state_machine
 	url = https://github.com/jb-qmk/rgb_state_machine
+[submodule "modules/jbanaszczyk/pl_tilde"]
+	path = modules/jbanaszczyk/pl_tilde
+	url = https://github.com/jb-qmk/pl_tilde.git

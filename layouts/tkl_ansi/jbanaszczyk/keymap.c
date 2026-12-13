@@ -21,6 +21,10 @@
 #    include "chat_mode.h"
 #endif
 
+#ifdef COMMUNITY_MODULE_PL_TILDE_ENABLE
+#    include "pl_tilde.h"
+#endif
+
 #ifdef COMMUNITY_MODULE_HELP_ENABLE
 #    include "help.h"
 #endif
@@ -45,7 +49,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [LAYER_FN] = LAYOUT_tkl_ansi(
         XXXXXXX,                  XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     DM_RSTP,     DM_REC1,     DM_REC2,
-        XXXXXXX,     BT_PRF1,     BT_PRF2,     BT_PRF3,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,
+        PLT_TOG,     BT_PRF1,     BT_PRF2,     BT_PRF3,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,
         RM_TOGG,     RM_NEXT,     RM_HUEU,     RM_SATU,     RM_VALU,     RM_SPDU,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,
         XXXXXXX,     RM_PREV,     RM_HUED,     RM_SATD,     RM_VALD,     RM_SPDD,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,                  CHM_TOG,
         XXXXXXX,                  XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,                  XXXXXXX,                  KC_VOLU,
@@ -119,6 +123,11 @@ void keyboard_post_init_help_user(void) {
 #endif
 #ifdef BATTERY_ENABLE
     help_register_long("Battery", "%ld %%", help_get_battery_percent);
+#endif
+
+#ifdef COMMUNITY_MODULE_PL_TILDE_ENABLE
+    help_register_key("Fn: ~", "Toggle PL Tilde");
+    help_register_bool("PL Tilde enabled", pl_tilde_is_enabled);
 #endif
 
 #ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
