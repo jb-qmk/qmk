@@ -125,14 +125,14 @@ void keyboard_post_init_help_user(void) {
     help_register_long("Battery", "%ld %%", help_get_battery_percent);
 #endif
 
+#ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
+    help_register_key("Fn: Enter", "Toggle Chat Mode");
+    help_register_bool("Chat Mode enabled", chat_mode_is_enabled);
+#endif
+
 #ifdef COMMUNITY_MODULE_PL_TILDE_ENABLE
     help_register_key("Fn: ~", "Toggle PL Tilde");
     help_register_bool("PL Tilde enabled", pl_tilde_is_enabled);
-#endif
-
-#ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
-    help_register_key("RightAlt: F3", "Toggle Chat Mode");
-    help_register_bool("Chat Mode enabled", chat_mode_is_enabled);
 #endif
 
 #ifdef RGB_MATRIX_ENABLE
@@ -157,9 +157,9 @@ void keyboard_post_init_help_user(void) {
     help_register_ulong("Matrix scan rate", "%lu Hz", help_get_matrix_scan_rate);
 #endif
 
-// #ifdef NKRO_ENABLE
-//     help_register_bool("NKRO active", help_get_nkro_active);
-// #endif
+    // #ifdef NKRO_ENABLE
+    //     help_register_bool("NKRO active", help_get_nkro_active);
+    // #endif
 
 #ifdef DYNAMIC_TAPPING_TERM_ENABLE
     help_register_long("Tapping term", "%ld ms", help_get_tapping_term);
