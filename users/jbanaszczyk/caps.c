@@ -61,17 +61,9 @@ bool caps_word_press_user(uint16_t keycode) {
             --caps_word_position;
             return true;
 
-        case KC_A ... KC_Z:
         case KC_MINS:
-        case PL_AOGO:
-        case PL_CACU:
-        case PL_EOGO:
-        case PL_LSTR:
-        case PL_NACU:
-        case PL_OACU:
-        case PL_SACU:
-        case PL_ZDOT:
-        case PL_ZACU:
+        case KC_A ... KC_Z:
+        case ALGR(KC_A) ... ALGR(KC_Z):
             add_weak_mods(MOD_BIT(KC_LSFT));
             ++caps_word_position;
             return true;
