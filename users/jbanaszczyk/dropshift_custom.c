@@ -42,8 +42,13 @@ bool dropshift_allow_double(uint16_t keycode, const keyrecord_t *record) {
     prefix[DROPSHIFT_PREFIX_LENGTH - 1] = letter_keycode_to_char(keycode);
 
     for (size_t i = 0; i < sizeof(exceptions) / sizeof(exceptions[0]); i++) {
-        if (strncmp(prefix + DROPSHIFT_PREFIX_LENGTH - strlen(exceptions[i]), exceptions[i],
-                    strlen(exceptions[i])) == 0) {
+        const size_t len = strlen(exceptions[i]);
+
+        if (len == 0 || len > sizeof(prefix)) {
+            continue;
+        }
+
+        if (strncmp(prefix + sizeof(prefix) - len, exceptions[i], len) == 0) {
             return true;
         }
     }

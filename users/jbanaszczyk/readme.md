@@ -44,7 +44,7 @@ For longer acronyms,
 
 - intermediate prefixes must also be listed, e.g. `"TC", "TCP"`.
 - It enables all intermediate prefixes.
-- example: `API` requires `AP`, it enables "APlication" too (probably no wanted)
+- example: `API` requires `AP`, it enables "APlication" too (probably not wanted)
 
 The maximum sequence length is defined by `DROPSHIFT_PREFIX_LENGTH` (default: 8).
 
@@ -55,3 +55,39 @@ The private repository is an optional Git submodule. Without it, the exception l
 - AI: `"AI",`
 - USB: `"US", "USB",`
 - ŻÓŁW: `"zo", "zol", "zolW",`
+
+## Personal configuration
+
+Optional personal configuration files are stored in `users/jbanaszczyk/private/`.
+
+If you do not have access to my private repository, you can create your own configuration files in this directory.
+
+### Dropshift exceptions
+
+The Dropshift customization supports international letters entered using AltGr and configurable exceptions for
+intentional uppercase sequences.
+
+From the repository root:
+
+```bash
+mkdir -p users/jbanaszczyk/private
+```
+
+Create `users/jbanaszczyk/private/dropshift_exceptions.inc`, for example:
+
+```c
+"AI",
+"TC", "TCP",
+"IP",
+```
+
+Each entry is a string literal representing an uppercase sequence that should be preserved.
+
+- `A`-`Z` represent ordinary letter keys.
+- `a`-`z` represent their AltGr counterparts, not lowercase letters.
+- Intermediate prefixes must be listed explicitly, e.g. `"TC", "TCP"`.
+- Each entry must not exceed `DROPSHIFT_PREFIX_LENGTH` characters (default: 8).
+- Empty entries and entries longer than DROPSHIFT_PREFIX_LENGTH are ignored.
+
+If the file is absent, Dropshift remains enabled and working, including international letter support, but no acronym exceptions are
+applied.

@@ -70,8 +70,8 @@ There are three levels, each with its own rules:
 
 ### Standalone modules
 
-| Module              | Purpose                                                                                                                        | Repository                                               |
-|---------------------|--------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
+| Module              | Purpose                                                                                                                        | Repository                                  |
+|---------------------|--------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
 | `led_state_machine` | Lets many parts of the firmware share a few status LEDs (on, off, flash, blink)                                                | https://github.com/jb-qmk/led_state_machine |
 | `help`              | Something like `--help` for the keyboard: it types its rarely used shortcuts, or its state, into an editor                     | https://github.com/jb-qmk/help              |
 | `chat_mode`         | Multi-line input in AI chats: Enter is automatically converted into Shift+Enter until you submit                               | https://github.com/jb-qmk/chat_mode         |
@@ -90,6 +90,19 @@ The userspace sits next to a plain upstream checkout of QMK:
     qmk_firmware/    upstream QMK, + one symlink
     qmk/             this repository
 ```
+
+---
+
+The `users/jbanaszczyk/private/` directory is an optional Git submodule containing my personal configuration files.
+
+It is excluded from automatic submodule updates (`update = none`), so the recursive clone command below works without
+access to the private repository. No private files are required to build the firmware.
+
+You can create your own configuration files locally.
+See [Personal configuration](users/jbanaszczyk/readme.md#personal-configuration) for available files, their format and
+examples.
+
+---
 
 The following instructions assume a working QMK CLI.
 
