@@ -27,6 +27,20 @@ A keyboard exposes its status LED in `config.h`:
 Without it all LED calls are no-ops. Keychron-specific code (Bluetooth, LED drivers) lives in
 `keyboards/jbanaszczyk/common/`, not here.
 
+### Order-insensitive digraphs
+
+> `sz` `cz` are frequent polish digraphs.
+
+The `sz` and `cz` digraphs can be typed as chords, regardless of the order in which the two keys are pressed.
+
+Holding Shift capitalizes only the first letter. Combos are disabled during Caps Word and when Ctrl, Alt or GUI
+modifiers are active.
+
+The timing window is configurable through `COMBO_TERM` (default: 50 ms).
+
+Individual S, C and Z keystrokes may be delayed by the combo term. Legitimate `zs` and `zc` sequences typed within that
+window may be reordered.
+
 ## Dropshift customizations
 
 The Dropshift Community Module corrects unintended consecutive uppercase letters caused by releasing Shift too late.
@@ -89,5 +103,6 @@ Each entry is a string literal representing an uppercase sequence that should be
 - Each entry must not exceed `DROPSHIFT_PREFIX_LENGTH` characters (default: 8).
 - Empty entries and entries longer than DROPSHIFT_PREFIX_LENGTH are ignored.
 
-If the file is absent, Dropshift remains enabled and working, including international letter support, but no acronym exceptions are
+If the file is absent, Dropshift remains enabled and working, including international letter support, but no acronym
+exceptions are
 applied.

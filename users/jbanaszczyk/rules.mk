@@ -5,6 +5,8 @@
 
 SRC += jbanaszczyk.c caps.c
 
+INTROSPECTION_KEYMAP_C = digraphs.c
+
 RAW_ENABLE = yes
 
 # Allows shared USB descriptors to be used with raw_hid
