@@ -89,6 +89,7 @@ static void process_drag_key(uint16_t keycode, bool pressed) {
         }
         return;
     }
+
     // Not locked: RightAlt is held, the key is its ordinary self.
     const uint16_t fallback = keycode == RA_DRAG_RSFT ? KC_RSFT : KC_ENT;
     if (pressed) {
@@ -103,6 +104,7 @@ static void process_drag_key(uint16_t keycode, bool pressed) {
 static void process_layer_key(bool pressed) {
     if (pressed) {
         if (locked) {
+            layer_off(LAYER_RALT_LOCKED);
             layer_off(LAYER_RALT);
             return;
         }
@@ -123,6 +125,7 @@ static void process_layer_key(bool pressed) {
         layer_off(LAYER_RALT);
     } else {
         locked = true;
+        layer_on(LAYER_RALT_LOCKED);
         update_indicator();
     }
 }

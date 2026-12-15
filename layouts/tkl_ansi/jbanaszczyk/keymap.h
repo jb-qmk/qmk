@@ -5,6 +5,7 @@
 enum layers {
     LAYER_BASE,
     LAYER_RALT,
+    LAYER_RALT_LOCKED,
     LAYER_FN,
 };
 

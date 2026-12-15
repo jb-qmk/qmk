@@ -19,3 +19,10 @@
 [submodule "modules/jbanaszczyk/pl_tilde"]
 	path = modules/jbanaszczyk/pl_tilde
 	url = https://github.com/jb-qmk/pl_tilde.git
+[submodule "modules/dave-thompson"]
+	path = modules/dave-thompson
+	url = https://github.com/dave-thompson/qmk-modules.git
+[submodule "users/jbanaszczyk/private"]
+	path = users/jbanaszczyk/private
+	url = https://github.com/jb-qmk/qmk-private.git
+	update = none

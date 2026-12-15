@@ -26,3 +26,32 @@ A keyboard exposes its status LED in `config.h`:
 
 Without it all LED calls are no-ops. Keychron-specific code (Bluetooth, LED drivers) lives in
 `keyboards/jbanaszczyk/common/`, not here.
+
+## Dropshift customizations
+
+The Dropshift Community Module corrects unintended consecutive uppercase letters caused by releasing Shift too late.
+
+My userspace extends its behaviour with:
+
+- Support for letters `ąćęłńóśżź` (international layouts with RightAlt) represented by `ALGR(KC_A)` through
+  `ALGR(KC_Z)`.
+- Configurable exceptions for intentionally uppercase sequences, particularly technical acronyms.
+
+Exceptions are defined in `private/dropshift_exceptions.inc` as a list of string literals. Uppercase ASCII characters
+represent ordinary letter keys, while lowercase ASCII characters represent their AltGr counterparts.
+
+For longer acronyms,
+
+- intermediate prefixes must also be listed, e.g. `"TC", "TCP"`.
+- It enables all intermediate prefixes.
+- example: `API` requires `AP`, it enables "APlication" too (probably no wanted)
+
+The maximum sequence length is defined by `DROPSHIFT_PREFIX_LENGTH` (default: 8).
+
+The private repository is an optional Git submodule. Without it, the exception list is empty.
+
+### Examples `private/dropshift_exceptions.inc`:
+
+- AI: `"AI",`
+- USB: `"US", "USB",`
+- ŻÓŁW: `"zo", "zol", "zolW",`

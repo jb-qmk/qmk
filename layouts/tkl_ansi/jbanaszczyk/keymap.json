@@ -8,7 +8,8 @@
     "jbanaszczyk/pl_tilde",
     "jbanaszczyk/macro_feedback",
     "getreuer/palettefx",
-    "getreuer/lumino"
+    "getreuer/lumino",
+    "dave-thompson/dropshift"
   ],
   "config": {
     "features": {
@@ -22,13 +23,13 @@
       "sleep": true,
       "animations": {
         "solid_color":                  true,
-        "breathing":                    true,
+        "breathing":                    false,
         "cycle_out_in_dual":            false,
         "rainbow_pinwheels":            false,
         "flower_blooming":              false,
         "hue_pendulum":                 false,
         "pixel_rain":                   false,
-        "typing_heatmap":               false,
+        "typing_heatmap":               true,
         "digital_rain":                 false,
         "solid_reactive_wide":          false,
         "multisplash":                  false,
