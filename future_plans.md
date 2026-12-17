@@ -26,13 +26,6 @@ Drugi poziom jest szczególnie interesujący.
 - Ranking oparty obecnie na częstotliwości występowania słów i modelu literówek zostałby uzupełniony o empiryczne dane z
   pisania.
 
-### 17c. Ciemność po przełączniku DIP
-
-- Przełącznik DIP oznacza, że nic nie świeci. `rgb_matrix_disable_noeeprom()` wyłącza już pod-klawiszowe podświetlenie,
-  bo wskaźniki nie są rysowane.
-- Osobne diody: nowe API `led_states_set_dark(bool)` na istniejącej ścieżce „ukryj przy uśpieniu”.
-- **Do decyzji:** czy dioda CAPS też ma gasnąć? Osierocony Caps Lock i tak zwolni reset.
-
 ### Selective USB Remote Wakeup
 
 Restrict USB Remote Wakeup to keys assigned `KC_PWR`, `KC_SLEP` or `KC_WAKE`.
