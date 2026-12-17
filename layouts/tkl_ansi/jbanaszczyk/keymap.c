@@ -69,7 +69,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         RM_TOGG,     RM_NEXT,     RM_HUEU,     RM_SATU,     RM_VALU,     RM_SPDU,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,
         XXXXXXX,     RM_PREV,     RM_HUED,     RM_SATD,     RM_VALD,     RM_SPDD,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,                  CHM_TOG,
         XXXXXXX,                  XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,                  XXXXXXX,                  KC_VOLU,
-        ACX_TOG,     XXXXXXX,     XXXXXXX,                                            XXXXXXX,                                            XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     KC_MUTE,     KC_VOLD,     KC_MPLY)
+        XXXXXXX,     XXXXXXX,     XXXXXXX,                                            ACX_TOG,                                            XXXXXXX,     XXXXXXX,     XXXXXXX,     XXXXXXX,     KC_MUTE,     KC_VOLD,     KC_MPLY)
 
 };
 // clang-format on
@@ -141,14 +141,19 @@ void keyboard_post_init_help_user(void) {
     help_register_long("Battery", "%ld %%", help_get_battery_percent);
 #endif
 
-#ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
+#ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
+    help_register_key("Fn: Space", "Toggle Autocorrect");
+    help_register_bool("Autocorrect enabled", ac_is_enabled);
+#endif
+
+  #ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
     help_register_key("Fn: Enter", "Toggle Chat Mode");
     help_register_bool("Chat Mode enabled", chat_mode_is_enabled);
 #endif
 
 #ifdef COMMUNITY_MODULE_PL_TILDE_ENABLE
-    help_register_key("Fn: ~", "Toggle PL Tilde");
-    help_register_bool("PL Tilde enabled", pl_tilde_is_enabled);
+    help_register_key("Fn: `", "Toggle PL Tilde ~");
+    help_register_bool("PL Tilde ~ enabled", pl_tilde_is_enabled);
 #endif
 
 #ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
