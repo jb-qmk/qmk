@@ -2,14 +2,15 @@
   "modules": [
     "jbanaszczyk/led_state_machine",
     "jbanaszczyk/rgb_state_machine",
+    "dave-thompson/dropshift",
+    "jbanaszczyk/autocorrect",
     "jbanaszczyk/chat_mode",
     "jbanaszczyk/help",
     "jbanaszczyk/secrets",
     "jbanaszczyk/pl_tilde",
     "jbanaszczyk/macro_feedback",
     "getreuer/palettefx",
-    "getreuer/lumino",
-    "dave-thompson/dropshift"
+    "getreuer/lumino"
   ],
   "config": {
     "features": {

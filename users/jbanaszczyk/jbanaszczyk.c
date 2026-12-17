@@ -6,7 +6,7 @@
 #endif
 
 #ifndef COMMUNITY_MODULE_HELP_ENABLE
-#error "HELP modules is required"
+#error "HELP module is required"
 #endif
 
 #ifndef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
@@ -29,11 +29,16 @@
 #error "CAPS_WORD feature is required"
 #endif
 
+#ifndef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
+#error "AUTOCORRECT module is required"
+#endif
+
 #include "deferred_exec.h"
 #include "keymap_introspection.h"
 
 #include "led_state_machine.h"
 #include "rgb_state_machine.h"
+#include "autocorrect.h"
 #include "chat_mode.h"
 #include "help.h"
 #include "secrets.h"
@@ -185,7 +190,7 @@ static void reset_transient_state(void) {
     layer_clear();
     default_layer_set(1UL << 0);
 
-
+    ac_reset();
     caps_reset();
     chat_mode_reset();
     secrets_reset();

@@ -3,6 +3,11 @@
 
 #ifdef COMBO_ENABLE
 
+#ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
+#include "autocorrect.h"
+#endif
+
+
 enum digraph_combos {
     CMB_SZ,
     CMB_CZ
@@ -37,13 +42,23 @@ static void digraph(uint8_t first) {
     const uint8_t mods = get_mods();
     const uint8_t weak_mods = get_weak_mods();
 
-    tap_code(first);
+#ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
+    uint8_t effective = mods | weak_mods;
+#ifndef NO_ACTION_ONESHOT
+    effective |= get_oneshot_mods();
+#endif
+    ac_observe_letter(first, (effective & MOD_MASK_SHIFT) != 0);
+#endif
 
+    tap_code(first);
     del_mods(MOD_MASK_SHIFT);
     del_weak_mods(MOD_MASK_SHIFT);
 
-    tap_code(KC_Z);
+#ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
+    ac_observe_letter(KC_Z, false);
+#endif
 
+    tap_code(KC_Z);
     set_mods(mods);
     set_weak_mods(weak_mods);
     send_keyboard_report();

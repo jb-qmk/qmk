@@ -26,3 +26,6 @@
 	path = users/jbanaszczyk/private
 	url = https://github.com/jb-qmk/qmk-private.git
 	update = none
+[submodule "modules/jbanaszczyk/autocorrect"]
+	path = modules/jbanaszczyk/autocorrect
+	url = https://github.com/jb-qmk/autocorrect.git
