@@ -1,5 +1,14 @@
 ## F. Planowanie: nowe funkcje
 
+### Os autorepeat prediction
+
+Przewidywanie os autorepeat - czyli za długo trzymane klawisze edycyjne inwalidują bufor, to samo w caps (niech się wyłącza)
+
+
+### Autocorrect stats
+
+Jakieś statusy skuteczności `autocorrect`, zapisywane w EEPROM, nie wiem jak, pewnie w clustrach albo co, bo się nie zmieści.
+
 ### 17c. Ciemność po przełączniku DIP
 - Przełącznik DIP oznacza, że nic nie świeci. `rgb_matrix_disable_noeeprom()` wyłącza już pod-klawiszowe podświetlenie, bo wskaźniki nie są rysowane.
 - Osobne diody: nowe API `led_states_set_dark(bool)` na istniejącej ścieżce „ukryj przy uśpieniu”.
@@ -16,7 +25,6 @@ Restrict USB Remote Wakeup to keys assigned `KC_PWR`, `KC_SLEP` or `KC_WAKE`.
 - Implement entirely within External Userspace / External Overlay, without modifying upstream QMK.
 
 ### Odrzucone, żeby nie wracało
-- autokorekta (to robią AutoHotkey i Espanso);
 - statystyki pisania i WPM;
 - MicroPython, Lua, VIA;
 - Leader Key (wymaga pamiętania sekwencji, aliasy na hoście robią to samo);
