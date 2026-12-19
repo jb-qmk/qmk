@@ -47,7 +47,7 @@ static void digraph(uint8_t first) {
 #ifndef NO_ACTION_ONESHOT
     effective |= get_oneshot_mods();
 #endif
-    ac_observe_letter(first, (effective & MOD_MASK_SHIFT) != 0);
+    ac_track_letter(first, (effective & MOD_MASK_SHIFT) != 0);
 #endif
 
     tap_code(first);
@@ -55,7 +55,7 @@ static void digraph(uint8_t first) {
     del_weak_mods(MOD_MASK_SHIFT);
 
 #ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
-    ac_observe_letter(KC_Z, false);
+    ac_track_letter(KC_Z, false);
 #endif
 
     tap_code(KC_Z);
