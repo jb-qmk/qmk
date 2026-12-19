@@ -1,7 +1,6 @@
 // RightAlt layer: Polish letters plus mouse buttons for use next to a trackball. See README.md in this folder.
 
 #include "keymap.h"
-#include "print.h"
 #include "led_state_machine.h"
 #include "rgb_state_machine.h"
 #include "palettes/cerakey_palettes.h"
@@ -30,16 +29,20 @@ static rgb_states_token_t rgb_token;
 
 // ---- Feedback ----------------------------------------------------------------------------------
 
-typedef enum { INDICATOR_OFF, INDICATOR_LOCKED, INDICATOR_DRAG } indicator_t;
+typedef enum {
+    INDICATOR_OFF,
+    INDICATOR_LOCKED,
+    INDICATOR_DRAG
+} indicator_t;
 
 static void update_indicator(void) {
     static indicator_t shown = INDICATOR_OFF;
 
-    const indicator_t wanted = !locked ? INDICATOR_OFF : drag_latched ? INDICATOR_DRAG : INDICATOR_LOCKED;
+    const indicator_t wanted = !locked ? INDICATOR_OFF : drag_latched ? INDICATOR_DRAG
+                                                                      : INDICATOR_LOCKED;
     // Restarting a blink on every call would make it stutter.
-    if (wanted == shown) {
+    if (wanted == shown)
         return;
-    }
     shown = wanted;
 
     switch (wanted) {
@@ -65,15 +68,13 @@ static void update_indicator(void) {
 
 static void update_button(void) {
     const bool down = btn1_down || drag_latched;
-    if (down == button_registered) {
+    if (down == button_registered)
         return;
-    }
     button_registered = down;
-    if (down) {
+    if (down)
         register_code(MS_BTN1);
-    } else {
+    else
         unregister_code(MS_BTN1);
-    }
 }
 
 static void set_drag_latched(bool latched) {
@@ -84,24 +85,22 @@ static void set_drag_latched(bool latched) {
 
 static void process_drag_key(uint16_t keycode, bool pressed) {
     if (locked) {
-        if (pressed) {
+        if (pressed)
             set_drag_latched(!drag_latched);
-        }
         return;
     }
 
     // Not locked: RightAlt is held, the key is its ordinary self.
     const uint16_t fallback = keycode == RA_DRAG_RSFT ? KC_RSFT : KC_ENT;
-    if (pressed) {
+    if (pressed)
         register_code(fallback);
-    } else {
+    else
         unregister_code(fallback);
-    }
 }
 
 // ---- Layer key and lock ------------------------------------------------------------------------
 
-static void process_layer_key(bool pressed) {
+static void process_layer_key(bool const pressed) {
     if (pressed) {
         if (locked) {
             layer_off(LAYER_RALT_LOCKED);
@@ -116,9 +115,8 @@ static void process_layer_key(bool pressed) {
     }
 
     // The release of the press that unlocked the layer.
-    if (!layer_key_down) {
+    if (!layer_key_down)
         return;
-    }
     layer_key_down = false;
 
     if (layer_key_used || timer_elapsed32(layer_key_pressed_at) < RALT_LAYER_LOCK_MS) {
@@ -168,7 +166,7 @@ void keyboard_post_init_keymap(void) {
 }
 
 // A press dropped here reaches neither process_record of the modules nor the core.
-bool pre_process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+bool pre_process_record_keymap(uint16_t keycode, keyrecord_t* record) {
     if (record->event.pressed && locked && needs_layer_key_held(keycode)) {
         layer_off(LAYER_RALT);
         return false;
@@ -176,7 +174,7 @@ bool pre_process_record_keymap(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
-bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+bool process_record_keymap(uint16_t keycode, keyrecord_t* record) {
     const bool pressed = record->event.pressed;
     switch (keycode) {
         case RA_LAYER:
@@ -196,14 +194,12 @@ bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
 }
 
 // After the key was handled, so the key that unlocks the layer still works once as a LAYER_RALT key.
-void post_process_record_keymap(uint16_t keycode, keyrecord_t *record) {
-    if (!record->event.pressed || keycode == RA_LAYER) {
+void post_process_record_keymap(uint16_t keycode, keyrecord_t* record) {
+    if (!record->event.pressed || keycode == RA_LAYER)
         return;
-    }
     layer_key_used = true;
-    if (locked && !keeps_lock(keycode)) {
+    if (locked && !keeps_lock(keycode))
         layer_off(LAYER_RALT);
-    }
 }
 
 // However the layer goes away (layer key, another key, idle reset), the lock and the latch go with it.

@@ -1,6 +1,6 @@
 # Keymap: jbanaszczyk (tkl_ansi)
 
-Shared by both keyboards. Behaviour that is not tied to the layout lives in `users/jbanaszczyk/`.
+Shared by both keyboards. Behavior that is not tied to the layout lives in `users/jbanaszczyk/`.
 
 | File           | Contents                                                     |
 |----------------|--------------------------------------------------------------|
@@ -45,7 +45,7 @@ clear, help, secrets, chat mode, power.
   keys are an ordinary RightShift (for capital Polish letters) and Enter.
 - **Pointer**: the arrows move it, slowly on purpose (`MOUSEKEY_*` in `users/jbanaszczyk/config.h`, a tap is 1 px):
   fine positioning, not travel.
-- However the layer goes away (RightAlt, another key, the idle reset of `users/jbanaszczyk`), the lock and the drag
+- However, the layer goes away (RightAlt, another key, the idle reset of `users/jbanaszczyk`), the lock and the drag
   latch go with it, and the left button is released.
 
 Selecting text with the trackball:

@@ -45,11 +45,10 @@ pin_t row_pins[MATRIX_ROWS] = MATRIX_ROW_PINS;
 pin_t col_pins[MATRIX_COLS] = MATRIX_COL_PINS;
 
 static inline uint8_t readMatrixPin(pin_t pin) {
-    if (pin != NO_PIN) {
+    if (pin != NO_PIN)
         return gpio_read_pin(pin);
-    } else {
+    else
         return 1;
-    }
 }
 
 static inline void setPinOutput_writeLow(pin_t pin) {
@@ -63,9 +62,8 @@ static inline void setPinOutput_writeHigh(pin_t pin) {
 }
 
 static inline void HC595_delay(uint16_t n) {
-    while (n-- > 0) {
+    while (n-- > 0)
         asm volatile("nop" ::: "memory");
-    }
 }
 
 static void HC595_output(SIZE_T data, bool bit_flag) {
@@ -73,20 +71,18 @@ static void HC595_output(SIZE_T data, bool bit_flag) {
 
     ATOMIC_BLOCK_FORCEON {
         for (uint8_t i = 0; i < (HC595_END_INDEX - HC595_START_INDEX + 1); i++) {
-            if (data & 0x1) {
+            if (data & 0x1)
                 gpio_write_pin_high(HC595_DS);
-            } else {
+            else
                 gpio_write_pin_low(HC595_DS);
-            }
             gpio_write_pin_high(HC595_SHCP);
             HC595_delay(n);
             gpio_write_pin_low(HC595_SHCP);
             HC595_delay(n);
-            if (bit_flag) {
+            if (bit_flag)
                 break;
-            } else {
+            else
                 data = data >> 1;
-            }
         }
         gpio_write_pin_high(HC595_STCP);
         HC595_delay(n);
@@ -98,13 +94,10 @@ static void HC595_output(SIZE_T data, bool bit_flag) {
 static void select_col(uint8_t col) {
     if (col < HC595_START_INDEX || col > HC595_END_INDEX) {
         setPinOutput_writeLow(col_pins[col]);
-    } else {
-        if (col == HC595_START_INDEX) {
-            HC595_output(0x00, true);
-            if (col < HC595_OFFSET_INDEX) {
-                HC595_output(0x01, true);
-            }
-        }
+    } else if (col == HC595_START_INDEX) {
+        HC595_output(0x00, true);
+        if (col < HC595_OFFSET_INDEX)
+            HC595_output(0x01, true);
     }
 }
 
@@ -129,9 +122,8 @@ static void unselect_cols(void) {
             gpio_set_pin_input_high(col_pins[col]);
 #endif
         } else {
-            if (col == HC595_START_INDEX) {
+            if (col == HC595_START_INDEX)
                 HC595_output(UNSELECT_ALL_COL, false);
-            }
             break;
         }
     }
@@ -142,9 +134,8 @@ void select_all_cols(void) {
         if (col < HC595_START_INDEX || col > HC595_END_INDEX) {
             setPinOutput_writeLow(col_pins[col]);
         } else {
-            if (col == HC595_START_INDEX) {
+            if (col == HC595_START_INDEX)
                 HC595_output(SELECT_ALL_COL, false);
-            }
             break;
         }
     }
@@ -177,11 +168,9 @@ void matrix_init_custom(void) {
     gpio_set_pin_output_push_pull(HC595_STCP);
     gpio_set_pin_output_push_pull(HC595_SHCP);
 
-    for (uint8_t x = 0; x < MATRIX_ROWS; x++) {
-        if (row_pins[x] != NO_PIN) {
+    for (uint8_t x = 0; x < MATRIX_ROWS; x++)
+        if (row_pins[x] != NO_PIN)
             gpio_set_pin_input_high(row_pins[x]);
-        }
-    }
 
     unselect_cols();
 }
@@ -191,13 +180,12 @@ bool matrix_scan_custom(matrix_row_t current_matrix[]) {
 
     // Set col, read rows
     matrix_row_t row_shifter = MATRIX_ROW_SHIFTER;
-    for (uint8_t current_col = 0; current_col < MATRIX_COLS; current_col++, row_shifter <<= 1) {
+    for (uint8_t current_col = 0; current_col < MATRIX_COLS; current_col++, row_shifter <<= 1)
         matrix_read_rows_on_col(curr_matrix, current_col, row_shifter);
-    }
 
     bool changed = memcmp(current_matrix, curr_matrix, sizeof(curr_matrix)) != 0;
-    if (changed) memcpy(current_matrix, curr_matrix, sizeof(curr_matrix));
+    if (changed)
+        memcpy(current_matrix, curr_matrix, sizeof(curr_matrix));
 
     return changed;
 }
-

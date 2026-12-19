@@ -30,19 +30,19 @@ static led_states_token_t caps_lock_token;
 
 // led_state_machine owns the CAPS LED pin, set up by led_states_init() in keyboard_pre_init_kb().
 // The core's weak version would write it again from keyboard_init(), behind the module's back.
-void led_init_ports(void) {}
+void led_init_ports(void) {
+}
 
 void led_update_ports(led_t led_state) {
     bool active = led_state.caps_lock;
-#ifdef CAPS_WORD_ENABLE
+#    ifdef CAPS_WORD_ENABLE
     active = active || is_caps_word_on();
-#endif
+#    endif
 
-    if (active) {
+    if (active)
         led_states_on(caps_lock_token);
-    } else {
+    else
         led_states_off(caps_lock_token);
-    }
 }
 #endif
 
@@ -62,9 +62,8 @@ void keyboard_pre_init_kb(void) {
     keyboard_pre_init_user();
 }
 
-bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
-    if (!process_record_user(keycode, record)) {
+bool process_record_kb(uint16_t keycode, keyrecord_t* record) {
+    if (!process_record_user(keycode, record))
         return false;
-    }
     return process_record_keychron_bluetooth(keycode, record);
 }

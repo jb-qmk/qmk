@@ -62,10 +62,10 @@
 
 enum {
     /* Bluetooth connections */
-    CKBT51_CMD_PAIRING        = 0x21,
-    CKBT51_CMD_CONNECT        = 0x22,
-    CKBT51_CMD_DISCONNECT     = 0x23,
-    CKBT51_CMD_SWITCH_HOST    = 0x24,
+    CKBT51_CMD_PAIRING = 0x21,
+    CKBT51_CMD_CONNECT = 0x22,
+    CKBT51_CMD_DISCONNECT = 0x23,
+    CKBT51_CMD_SWITCH_HOST = 0x24,
     CKBT51_CMD_READ_STATE_REG = 0x25,
     /* Battery */
     CKBT51_CMD_UPDATE_BAT_LVL = 0x32,
@@ -74,15 +74,15 @@ enum {
 };
 
 enum {
-    CKBT51_EVT_ACK           = 0xA1,
-    CKBT51_EVT_QUERY_RSP     = 0xA2,
-    CKBT51_EVT_OTA_RSP       = 0xA3,
-    CKBT51_EVT_RESET         = 0xB0,
+    CKBT51_EVT_ACK = 0xA1,
+    CKBT51_EVT_QUERY_RSP = 0xA2,
+    CKBT51_EVT_OTA_RSP = 0xA3,
+    CKBT51_EVT_RESET = 0xB0,
     CKBT51_EVT_LE_CONNECTION = 0xB1,
-    CKBT51_EVT_HOST_TYPE     = 0xB2,
-    CKBT51_EVT_CONNECTION    = 0xB3,
-    CKBT51_EVT_HID_EVENT     = 0xB4,
-    CKBT51_EVT_BATTERY       = 0xB5,
+    CKBT51_EVT_HOST_TYPE = 0xB2,
+    CKBT51_EVT_CONNECTION = 0xB3,
+    CKBT51_EVT_HID_EVENT = 0xB4,
+    CKBT51_EVT_BATTERY = 0xB5,
 };
 
 static uint8_t payload[BT_MODULE_PACKET_MAX_LEN];
@@ -115,13 +115,15 @@ uint8_t bt_module_last_sn(void) {
     return sn;
 }
 
-static void ckbt51_send_cmd(const uint8_t *data, uint8_t len, bool ack_enable) {
+static void ckbt51_send_cmd(const uint8_t* data, uint8_t len, bool ack_enable) {
     uint8_t i;
     uint8_t pkt[BT_MODULE_PACKET_MAX_LEN] = {0};
 
-    if (len > BT_MODULE_PACKET_MAX_LEN - PACKET_HEADER_LEN - 2) return;
+    if (len > BT_MODULE_PACKET_MAX_LEN - PACKET_HEADER_LEN - 2)
+        return;
 
-    if (++sn == 0) ++sn;
+    if (++sn == 0)
+        ++sn;
 
     /* Wake up the uart of the module */
     for (i = 0; i < 3; i++) {
@@ -134,7 +136,7 @@ static void ckbt51_send_cmd(const uint8_t *data, uint8_t len, bool ack_enable) {
     for (i = 0; i < len; i++)
         checksum += data[i];
 
-    i        = 0;
+    i = 0;
     pkt[i++] = 0xAA;
     pkt[i++] = ack_enable ? 0x56 : 0x55;
     pkt[i++] = len + 2;
@@ -148,7 +150,7 @@ static void ckbt51_send_cmd(const uint8_t *data, uint8_t len, bool ack_enable) {
     sdWrite(&CKBT51_UART_DRIVER, pkt, i);
 }
 
-void bt_module_send_keyboard(const uint8_t *report) {
+void bt_module_send_keyboard(const uint8_t* report) {
     uint8_t i = 0;
     memset(payload, 0, sizeof(payload));
 
@@ -159,7 +161,7 @@ void bt_module_send_keyboard(const uint8_t *report) {
     ckbt51_send_cmd(payload, i, true);
 }
 
-void bt_module_send_nkro(const uint8_t *report) {
+void bt_module_send_nkro(const uint8_t* report) {
     uint8_t i = 0;
     memset(payload, 0, sizeof(payload));
 
@@ -184,7 +186,8 @@ void bt_module_send_consumer(uint16_t usage) {
 
 void bt_module_send_system(uint16_t usage) {
     /* CKBT51 supports only System Sleep */
-    if ((usage & 0xFF) != 0x82) return;
+    if ((usage & 0xFF) != 0x82)
+        return;
 
     uint8_t i = 0;
     memset(payload, 0, sizeof(payload));
@@ -265,12 +268,12 @@ void bt_module_read_state_reg(uint8_t reg, uint8_t len) {
 
     payload[i++] = CKBT51_CMD_READ_STATE_REG;
     payload[i++] = reg_offset = reg;
-    payload[i++]              = len;
+    payload[i++] = len;
 
     ckbt51_send_cmd(payload, i, false);
 }
 
-void bt_module_set_param(const bt_module_param_t *param) {
+void bt_module_set_param(const bt_module_param_t* param) {
     uint8_t i = 0;
     memset(payload, 0, sizeof(payload));
 
@@ -281,12 +284,13 @@ void bt_module_set_param(const bt_module_param_t *param) {
     ckbt51_send_cmd(payload, i, true);
 }
 
-void bt_module_set_local_name(const char *name) {
-    uint8_t i   = 0;
+void bt_module_set_local_name(const char* name) {
+    uint8_t i = 0;
     uint8_t len = strlen(name);
     memset(payload, 0, sizeof(payload));
 
-    if (len > 32) len = 32;
+    if (len > 32)
+        len = 32;
 
     payload[i++] = BT_MODULE_CMD_SET_NAME;
     memcpy(payload + i, name, len);
@@ -304,14 +308,14 @@ uint16_t bt_module_battery_raw_to_mv(uint16_t raw) {
     return ((uint32_t)raw) * 2246 / 1000;
 }
 
-static void query_rsp_handler(uint8_t *data, uint8_t len) {
-    if (len < 5 || data[2]) return;
+static void query_rsp_handler(uint8_t* data, uint8_t len) {
+    if (len < 5 || data[2])
+        return;
 
     switch (data[1]) {
         case CKBT51_CMD_READ_STATE_REG:
-            if (reg_offset == 0x05) {
+            if (reg_offset == 0x05)
                 keychron_bluetooth_on_battery(data[3] | (data[4] << 8));
-            }
             reg_offset = 0xFF;
             break;
         default:
@@ -319,10 +323,11 @@ static void query_rsp_handler(uint8_t *data, uint8_t len) {
     }
 }
 
-static void ckbt51_event_handler(uint8_t evt_type, uint8_t *data, uint8_t len) {
+static void ckbt51_event_handler(uint8_t evt_type, uint8_t* data, uint8_t len) {
     switch (evt_type) {
         case CKBT51_EVT_ACK:
-            if (len >= 3) keychron_bluetooth_on_ack(data[1], data[2], 0);
+            if (len >= 3)
+                keychron_bluetooth_on_ack(data[1], data[2], 0);
             break;
         case CKBT51_EVT_RESET:
             dprintf("CKBT51_EVT_RESET\n");
@@ -342,9 +347,8 @@ static void ckbt51_event_handler(uint8_t evt_type, uint8_t *data, uint8_t len) {
             query_rsp_handler(data, len);
             break;
         case CKBT51_EVT_BATTERY:
-            if (data[0] == 0x01) {
+            if (data[0] == 0x01)
                 keychron_bluetooth_on_battery(data[1] | (data[2] << 8));
-            }
             break;
         case CKBT51_EVT_LE_CONNECTION:
         case CKBT51_EVT_HOST_TYPE:
@@ -357,19 +361,18 @@ static void ckbt51_event_handler(uint8_t evt_type, uint8_t *data, uint8_t len) {
 }
 
 void bt_module_task(void) {
-    static bool    wait_for_new_pkt = true;
-    static uint8_t len              = 0xff;
+    static bool wait_for_new_pkt = true;
+    static uint8_t len = 0xff;
 
     if (wait_for_new_pkt && CKBT51_UART_DRIVER.iqueue.q_counter >= PACKET_HEADER_LEN) {
         if (sdGet(&CKBT51_UART_DRIVER) == 0xAA && sdGet(&CKBT51_UART_DRIVER) == 0x57) {
             uint8_t hdr[3];
-            for (uint8_t i = 0; i < 3; i++) {
+            for (uint8_t i = 0; i < 3; i++)
                 hdr[i] = sdGet(&CKBT51_UART_DRIVER);
-            }
             // Check whether len is valid. Reject it before waiting for the payload: a length the
             // RX queue can't hold would never arrive and would block the parser for good.
             if ((~hdr[0] & 0xFF) == hdr[1] && hdr[0] >= 3 && hdr[0] <= BT_MODULE_PACKET_MAX_LEN) {
-                len              = hdr[0];
+                len = hdr[0];
                 wait_for_new_pkt = false;
             }
         }
@@ -380,19 +383,20 @@ void bt_module_task(void) {
 
         for (uint8_t i = 0; i < len; i++) {
             uint8_t c = sdGetTimeout(&CKBT51_UART_DRIVER, TIME_IMMEDIATE);
-            if (i < sizeof(buf)) buf[i] = c;
+            if (i < sizeof(buf))
+                buf[i] = c;
         }
 
         wait_for_new_pkt = true;
 
-        if (len < 3 || len > sizeof(buf)) return;
+        if (len < 3 || len > sizeof(buf))
+            return;
 
         uint16_t checksum = 0;
         for (uint8_t i = 0; i < len - 2; i++)
             checksum += buf[i];
 
-        if ((checksum & 0xff) == buf[len - 2] && ((checksum >> 8) & 0xff) == buf[len - 1]) {
+        if ((checksum & 0xff) == buf[len - 2] && ((checksum >> 8) & 0xff) == buf[len - 1])
             ckbt51_event_handler(buf[0], buf + 1, len - 3);
-        }
     }
 }

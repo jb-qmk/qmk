@@ -71,10 +71,10 @@
 
 enum {
     /* Bluetooth connections */
-    LKBT51_CMD_PAIRING        = 0x21,
-    LKBT51_CMD_CONNECT        = 0x22,
-    LKBT51_CMD_DISCONNECT     = 0x23,
-    LKBT51_CMD_SWITCH_HOST    = 0x24,
+    LKBT51_CMD_PAIRING = 0x21,
+    LKBT51_CMD_CONNECT = 0x22,
+    LKBT51_CMD_DISCONNECT = 0x23,
+    LKBT51_CMD_SWITCH_HOST = 0x24,
     LKBT51_CMD_READ_STATE_REG = 0x25,
     /* Battery */
     LKBT51_CMD_UPDATE_BAT_LVL = 0x32,
@@ -83,32 +83,32 @@ enum {
 };
 
 enum {
-    LKBT51_EVT_ACK           = 0xA1,
-    LKBT51_EVT_QUERY_RSP     = 0xA2,
-    LKBT51_EVT_OTA_RSP       = 0xA3,
-    LKBT51_EVT_RESET         = 0xB0,
+    LKBT51_EVT_ACK = 0xA1,
+    LKBT51_EVT_QUERY_RSP = 0xA2,
+    LKBT51_EVT_OTA_RSP = 0xA3,
+    LKBT51_EVT_RESET = 0xB0,
     LKBT51_EVT_LE_CONNECTION = 0xB1,
-    LKBT51_EVT_HOST_TYPE     = 0xB2,
-    LKBT51_EVT_HID_EVENT     = 0xB4,
+    LKBT51_EVT_HOST_TYPE = 0xB2,
+    LKBT51_EVT_HID_EVENT = 0xB4,
 };
 
 enum {
-    LK_EVT_MSK_CONNECTION   = 0x01 << 0,
-    LK_EVT_MSK_LED          = 0x01 << 1,
-    LK_EVT_MSK_BATT         = 0x01 << 2,
-    LK_EVT_MSK_RESET        = 0x01 << 3,
+    LK_EVT_MSK_CONNECTION = 0x01 << 0,
+    LK_EVT_MSK_LED = 0x01 << 1,
+    LK_EVT_MSK_BATT = 0x01 << 2,
+    LK_EVT_MSK_RESET = 0x01 << 3,
     LK_EVT_MSK_RPT_INTERVAL = 0x01 << 4,
 };
 
-static uint8_t  payload[BT_MODULE_PACKET_MAX_LEN];
-static uint8_t  expect_len  = READ_LEN_DEFAULT;
-static uint8_t  last_evt_sn = 0;
+static uint8_t payload[BT_MODULE_PACKET_MAX_LEN];
+static uint8_t expect_len = READ_LEN_DEFAULT;
+static uint8_t last_evt_sn = 0;
 static uint32_t wake_time;
 #ifdef LKBT51_RESET_PIN
 /* Time of the first unanswered command. A separate flag is used on purpose: tagging the
  * timestamp with "| 1" may put it 1 ms in the future, the elapsed time then wraps around
  * and the module was reset right after sending a report. */
-static bool     waiting_answer = false;
+static bool waiting_answer = false;
 static uint32_t last_comm_time = 0;
 #endif
 
@@ -162,19 +162,21 @@ uint8_t bt_module_last_sn(void) {
     return sn;
 }
 
-static void lkbt51_send_cmd(const uint8_t *data, uint8_t len, bool ack_enable) {
+static void lkbt51_send_cmd(const uint8_t* data, uint8_t len, bool ack_enable) {
     uint8_t i;
     uint8_t pkt[BT_MODULE_PACKET_MAX_LEN] = {0};
 
-    if (len > BT_MODULE_PACKET_MAX_LEN - 11) return;
+    if (len > BT_MODULE_PACKET_MAX_LEN - 11)
+        return;
 
-    if (++sn == 0) ++sn;
+    if (++sn == 0)
+        ++sn;
 
     uint16_t checksum = 0;
     for (i = 0; i < len; i++)
         checksum += data[i];
 
-    i        = 0;
+    i = 0;
     pkt[i++] = 0x84;
     pkt[i++] = 0x7e;
     pkt[i++] = 0x00;
@@ -202,7 +204,7 @@ static void lkbt51_send_cmd(const uint8_t *data, uint8_t len, bool ack_enable) {
     }
 }
 
-static bool lkbt51_read(uint8_t *data, uint8_t len) {
+static bool lkbt51_read(uint8_t* data, uint8_t len) {
     uint8_t pkt[BUFFER_SIZE] = {0};
 
     pkt[0] = 0x84;
@@ -210,16 +212,18 @@ static bool lkbt51_read(uint8_t *data, uint8_t len) {
     pkt[2] = 0x00;
     pkt[3] = 0x80;
 
-    if (len > READ_LEN_AFTER_CMD) len = READ_LEN_AFTER_CMD;
+    if (len > READ_LEN_AFTER_CMD)
+        len = READ_LEN_AFTER_CMD;
 
-    if (!lkbt51_spi_start()) return false;
+    if (!lkbt51_spi_start())
+        return false;
     spiExchange(&SPI_DRIVER, SPI_HEADER_LEN + len, pkt, data);
     spi_stop();
 
     return true;
 }
 
-void bt_module_send_keyboard(const uint8_t *report) {
+void bt_module_send_keyboard(const uint8_t* report) {
     uint8_t i = 0;
     memset(payload, 0, sizeof(payload));
 
@@ -231,7 +235,7 @@ void bt_module_send_keyboard(const uint8_t *report) {
     lkbt51_expect_answer();
 }
 
-void bt_module_send_nkro(const uint8_t *report) {
+void bt_module_send_nkro(const uint8_t* report) {
     uint8_t i = 0;
     memset(payload, 0, sizeof(payload));
 
@@ -259,19 +263,19 @@ void bt_module_send_consumer(uint16_t usage) {
 void bt_module_send_system(uint16_t usage) {
     uint8_t hid_usage = usage & 0xFF;
 
-    if ((hid_usage < 0x81 || hid_usage > 0x83) && hid_usage != 0x9B && hid_usage != 0x00) return;
+    if ((hid_usage < 0x81 || hid_usage > 0x83) && hid_usage != 0x9B && hid_usage != 0x00)
+        return;
 
     uint8_t i = 0;
     memset(payload, 0, sizeof(payload));
 
     payload[i++] = BT_MODULE_CMD_SEND_SYSTEM;
-    if (hid_usage == 0x00) {
+    if (hid_usage == 0x00)
         payload[i++] = 0x00;
-    } else if (hid_usage >= 0x81 && hid_usage <= 0x83) {
+    else if (hid_usage >= 0x81 && hid_usage <= 0x83)
         payload[i++] = 0x01 << (hid_usage - 0x81);
-    } else if (hid_usage == 0x9B) {
+    else if (hid_usage == 0x9B)
         payload[i++] = 0x08;
-    }
 
     lkbt51_send_cmd(payload, i, true);
     lkbt51_expect_answer();
@@ -359,7 +363,7 @@ void bt_module_read_state_reg(uint8_t reg, uint8_t len) {
     lkbt51_send_cmd(payload, i, false);
 }
 
-void bt_module_set_param(const bt_module_param_t *param) {
+void bt_module_set_param(const bt_module_param_t* param) {
     uint8_t i = 0;
     memset(payload, 0, sizeof(payload));
 
@@ -370,12 +374,13 @@ void bt_module_set_param(const bt_module_param_t *param) {
     lkbt51_send_cmd(payload, i, false);
 }
 
-void bt_module_set_local_name(const char *name) {
-    uint8_t i   = 0;
+void bt_module_set_local_name(const char* name) {
+    uint8_t i = 0;
     uint8_t len = strlen(name);
     memset(payload, 0, sizeof(payload));
 
-    if (len > 32) len = 32;
+    if (len > 32)
+        len = 32;
 
     payload[i++] = BT_MODULE_CMD_SET_NAME;
     memcpy(payload + i, name, len);
@@ -406,10 +411,11 @@ uint16_t bt_module_battery_raw_to_mv(uint16_t raw) {
     return ((uint32_t)raw) * (LKBT51_RVD_R1 + LKBT51_RVD_R2) / LKBT51_RVD_R2;
 }
 
-static void lkbt51_event_handler(uint8_t evt_type, uint8_t *data, uint8_t len) {
+static void lkbt51_event_handler(uint8_t evt_type, uint8_t* data, uint8_t len) {
     switch (evt_type) {
         case LKBT51_EVT_ACK:
-            if (len >= 3) keychron_bluetooth_on_ack(data[1], data[2], data[0]);
+            if (len >= 3)
+                keychron_bluetooth_on_ack(data[1], data[2], data[0]);
             break;
         case LKBT51_EVT_RESET:
             dprintf("LKBT51_EVT_RESET\n");
@@ -440,14 +446,13 @@ void bt_module_task(void) {
         }
 #if LKBT51_DEBUG
         dprintf("LK rx %d:", expect_len);
-        for (uint8_t k = SPI_HEADER_LEN; k < SPI_HEADER_LEN + expect_len; k++) {
+        for (uint8_t k = SPI_HEADER_LEN; k < SPI_HEADER_LEN + expect_len; k++)
             dprintf(" %02X", buf[k]);
-        }
         dprintf("\n");
 #endif
 
         /* The answer starts with the status of the module ... */
-        uint8_t *pbuf = buf + SPI_HEADER_LEN;
+        uint8_t* pbuf = buf + SPI_HEADER_LEN;
 
         if (pbuf[0] == 0xAA && pbuf[1] == 0x54 && pbuf[4] == (uint8_t)(~0x54) && pbuf[5] == (uint8_t)(~0xAA)) {
             dprintf("LKBT51 protocol version: %x\n", pbuf[3] << 8 | pbuf[2]);
@@ -464,49 +469,47 @@ void bt_module_task(void) {
             }
 
             if (evt_mask & LK_EVT_MSK_CONNECTION) {
-                uint8_t state    = pbuf[2];
+                uint8_t state = pbuf[2];
                 uint8_t host_idx = pbuf[3];
                 lkbt51_send_conn_evt_ack();
                 keychron_bluetooth_on_connection_state(state, host_idx);
             }
 
-            if (evt_mask & LK_EVT_MSK_LED) {
+            if (evt_mask & LK_EVT_MSK_LED)
                 keychron_bluetooth_on_leds(pbuf[4]);
-            }
 
             if (evt_mask & LK_EVT_MSK_RPT_INTERVAL) {
                 uint32_t interval;
-                if (pbuf[8] & 0x80) {
+                if (pbuf[8] & 0x80)
                     interval = (pbuf[8] & 0x7F) * 1250;
-                } else {
+                else
                     interval = (pbuf[8] & 0x7F) * 125;
-                }
 
                 interval /= 1000;
-                if (interval > 7) interval /= 3;
+                if (interval > 7)
+                    interval /= 3;
 
                 keychron_bluetooth_on_report_interval(interval);
             }
 
-            if (evt_mask & LK_EVT_MSK_BATT) {
+            if (evt_mask & LK_EVT_MSK_BATT)
                 keychron_bluetooth_on_battery(pbuf[6] << 8 | pbuf[5]);
-            }
         }
 
         /* ... which may be followed by an event packet */
         for (uint8_t i = 10; i < BUFFER_SIZE - 5; i++) {
             if (buf[i] == 0xAA && buf[i + 1] == 0x57     // Packet head
                 && (~buf[i + 2] & 0xFF) == buf[i + 3]) { // Check whether len is valid
-                uint8_t len    = buf[i + 2];
+                uint8_t len = buf[i + 2];
                 uint8_t evt_sn = buf[i + 4];
-                pbuf           = &buf[i + 5];
+                pbuf = &buf[i + 5];
 
-                if (len < 3 || i + 5 + len > BUFFER_SIZE) break;
+                if (len < 3 || i + 5 + len > BUFFER_SIZE)
+                    break;
 
                 uint16_t checksum = 0;
-                for (uint8_t k = 0; k < len - 2; k++) {
+                for (uint8_t k = 0; k < len - 2; k++)
                     checksum += pbuf[k];
-                }
 
                 if ((checksum & 0xff) == pbuf[len - 2] && ((checksum >> 8) & 0xff) == pbuf[len - 1]) {
                     /* The module keeps the last event in its buffer, skip it when it is read again */

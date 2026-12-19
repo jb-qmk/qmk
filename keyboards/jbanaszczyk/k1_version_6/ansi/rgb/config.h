@@ -18,12 +18,10 @@
 /* RGB Matrix driver configuration */
 #define RGB_MATRIX_LED_COUNT 87
 
-#define SNLED27351_SPI_CS_PINS \
-    { A8, C9 }
+#define SNLED27351_SPI_CS_PINS {A8, C9}
 
 /* Use first 9 channels of LED driver */
 #define SNLED27351_PHASE_CHANNEL MSKPHASE_9CHANNEL
 
 /* Set LED driver current */
-#define SNLED27351_CURRENT_TUNE \
-    { 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14 }
+#define SNLED27351_CURRENT_TUNE {0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14}

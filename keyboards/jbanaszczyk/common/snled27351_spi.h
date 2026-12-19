@@ -26,7 +26,7 @@
 #    define SNLED27351_LED_COUNT RGB_MATRIX_LED_COUNT
 #endif
 
-#define SNLED27351_DRIVER_COUNT (sizeof((pin_t[])SNLED27351_SPI_CS_PINS)/sizeof(pin_t))
+#define SNLED27351_DRIVER_COUNT (sizeof((pin_t[])SNLED27351_SPI_CS_PINS) / sizeof(pin_t))
 
 typedef struct snled27351_led_t {
     uint8_t driver : 2;

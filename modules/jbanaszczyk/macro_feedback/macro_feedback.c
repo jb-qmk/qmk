@@ -12,13 +12,13 @@
 #endif
 
 static led_states_token_t token;
-static bool               recording;
+static bool recording;
 
 void keyboard_post_init_macro_feedback(void) {
     token = led_states_allocate();
 }
 
-bool pre_process_record_macro_feedback(uint16_t keycode, keyrecord_t *record) {
+bool pre_process_record_macro_feedback(uint16_t keycode, keyrecord_t* record) {
     if (recording && record->event.pressed && (keycode == DM_PLY1 || keycode == DM_PLY2)) {
         dynamic_macro_stop_recording();
         return false;
@@ -37,10 +37,9 @@ bool dynamic_macro_record_start_kb(int8_t direction) {
     return dynamic_macro_record_start_user(direction);
 }
 
-bool dynamic_macro_record_key_kb(int8_t direction, keyrecord_t *record) {
-    if (record->event.pressed) {
+bool dynamic_macro_record_key_kb(int8_t direction, keyrecord_t* record) {
+    if (record->event.pressed)
         led_states_flash(token);
-    }
     return dynamic_macro_record_key_user(direction, record);
 }
 

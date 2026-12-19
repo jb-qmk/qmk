@@ -59,7 +59,7 @@ void keychron_bluetooth_disconnect(void);
 uint16_t keychron_bluetooth_battery_voltage(void);
 
 /* To be called from process_record_kb() */
-bool process_record_keychron_bluetooth(uint16_t keycode, keyrecord_t *record);
+bool process_record_keychron_bluetooth(uint16_t keycode, keyrecord_t* record);
 
 /* Called on every state change */
 void keychron_bluetooth_state_changed_kb(keychron_bt_state_t state, uint8_t host_idx);
