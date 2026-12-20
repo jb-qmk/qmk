@@ -72,10 +72,13 @@ There are three levels, each with its own rules:
 
 | Module              | Purpose                                                                                                                        | Repository                                  |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
-| `led_state_machine` | Lets many parts of the firmware share a few status LEDs (on, off, flash, blink)                                                | https://github.com/jb-qmk/led_state_machine |
-| `help`              | Something like `--help` for the keyboard: it types its rarely used shortcuts, or its state, into an editor                     | https://github.com/jb-qmk/help              |
+| `autocorrect`       | Multilingual autocorrection with international letters and dictionaries of up to 256 KiB                                      | https://github.com/jb-qmk/autocorrect       |
 | `chat_mode`         | Multi-line input in AI chats: Enter is automatically converted into Shift+Enter until you submit                               | https://github.com/jb-qmk/chat_mode         |
+| `help`              | Something like `--help` for the keyboard: it types its rarely used shortcuts, or its state, into an editor                     | https://github.com/jb-qmk/help              |
+| `led_state_machine` | Lets many parts of the firmware share a few status LEDs (on, off, flash, blink)                                                | https://github.com/jb-qmk/led_state_machine |
+| `rgb_state_machine` | Lets independent features share RGB Matrix LEDs, each with its own colour animation                                            | https://github.com/jb-qmk/rgb_state_machine |
 | `secrets`           | Stores and retrieves passwords: uploaded over Raw HID, kept in EEPROM, typed by a key, optionally only after typing a password | https://github.com/jb-qmk/secrets           |
+| `pl_tilde`          | Types a literal tilde on Windows keyboard layouts where it acts as a dead key                                                  | https://github.com/jb-qmk/pl_tilde          |
 
 Each module is checked out at `modules/jbanaszczyk/<name>` and documents itself in its own README.md.
 
