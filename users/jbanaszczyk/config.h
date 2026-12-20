@@ -10,6 +10,9 @@
 #    define IDLE_RESET_TIMEOUT_MS (5 * 60 * 1000)
 #endif
 
+// A key held this long is assumed to be repeating on the host. Hosts are set to the shortest repeat delay, about 250 ms.
+#define AUTOREPEAT_SUSPECTED_AFTER_MS 200
+
 // Mouse keys are used only to fine-tune the pointer position next to a trackball, so they are slow on purpose.
 // A tap moves exactly 1 px. Holding repeats after 200 ms at 1 px per 16 ms (about 60 px/s) for the first second,
 // then ramps up to 4 px per 16 ms (about 250 px/s) after two seconds.
@@ -24,42 +27,42 @@
 #endif
 
 #ifndef CAPS_WORD_INVERT_ON_SHIFT
-#   define CAPS_WORD_INVERT_ON_SHIFT
+#    define CAPS_WORD_INVERT_ON_SHIFT
 #endif
 
 #define CAPS_WORD_IDLE_TIMEOUT 0
 
 #ifdef RGB_MATRIX_ENABLE
 
-#define RGB_MATRIX_KEYPRESSES
+#    define RGB_MATRIX_KEYPRESSES
 
 // #define PALETTEFX_GRADIENT_ENABLE
-#define PALETTEFX_FLOW_ENABLE
-#define PALETTEFX_RIPPLE_ENABLE
+#    define PALETTEFX_FLOW_ENABLE
+#    define PALETTEFX_RIPPLE_ENABLE
 // #define PALETTEFX_SPARKLE_ENABLE
 // #define PALETTEFX_VORTEX_ENABLE
-#define PALETTEFX_REACTIVE_ENABLE
+#    define PALETTEFX_REACTIVE_ENABLE
 // #wdefine PALETTEFX_ENABLE_ALL_EFFECTS
 
 // #define PALETTEFX_AFTERBURN_ENABLE
 // #define PALETTEFX_AMBER_ENABLE
-#define PALETTEFX_BADWOLF_ENABLE
+#    define PALETTEFX_BADWOLF_ENABLE
 // #define PALETTEFX_CARNIVAL_ENABLE
 // #define PALETTEFX_CLASSIC_ENABLE
 // #define PALETTEFX_DRACULA_ENABLE
 // #define PALETTEFX_GROOVY_ENABLE
-#define PALETTEFX_NOTPINK_ENABLE
-#define PALETTEFX_PHOSPHOR_ENABLE
-#define PALETTEFX_POLARIZED_ENABLE
+#    define PALETTEFX_NOTPINK_ENABLE
+#    define PALETTEFX_PHOSPHOR_ENABLE
+#    define PALETTEFX_POLARIZED_ENABLE
 // #define PALETTEFX_ROSEGOLD_ENABLE
 // #define PALETTEFX_SPORT_ENABLE
-#define PALETTEFX_SYNTHWAVE_ENABLE
-#define PALETTEFX_THERMAL_ENABLE
+#    define PALETTEFX_SYNTHWAVE_ENABLE
+#    define PALETTEFX_THERMAL_ENABLE
 // #define PALETTEFX_VIRIDIS_ENABLE
-#define PALETTEFX_WATERMELON_ENABLE
+#    define PALETTEFX_WATERMELON_ENABLE
 // #define PALETTEFX_ENABLE_ALL_PALETTES
 
-#endif  // RGB_MATRIX_ENABLE
+#endif // RGB_MATRIX_ENABLE
 
 #define LUMINO_NO_EEPROM
 
