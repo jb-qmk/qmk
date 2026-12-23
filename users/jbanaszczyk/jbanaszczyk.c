@@ -113,6 +113,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    dprintf("KT %lu %c %04X\n", (unsigned long)timer_read32(),record->event.pressed ? 'D' : 'U', keycode);
     return pre_process_record_keymap(keycode, record);
 }
 
