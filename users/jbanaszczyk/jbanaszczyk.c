@@ -2,35 +2,35 @@
 #include "print.h"
 
 #ifndef COMMUNITY_MODULE_CHAT_MODE_ENABLE
-#error "CHAT_MODE module is required"
+#    error "CHAT_MODE module is required"
 #endif
 
 #ifndef COMMUNITY_MODULE_HELP_ENABLE
-#error "HELP module is required"
+#    error "HELP module is required"
 #endif
 
 #ifndef COMMUNITY_MODULE_LED_STATE_MACHINE_ENABLE
-#error "LED_STATE_MACHINE modules is required"
+#    error "LED_STATE_MACHINE modules is required"
 #endif
 
 #ifndef COMMUNITY_MODULE_RGB_STATE_MACHINE_ENABLE
-#error "RGB_STATE_MACHINE modules is required"
+#    error "RGB_STATE_MACHINE modules is required"
 #endif
 
 #ifndef COMMUNITY_MODULE_SECRETS_ENABLE
-#error "SECRETS modules is required"
+#    error "SECRETS modules is required"
 #endif
 
 #ifndef DYNAMIC_MACRO_ENABLE
-#error "DYNAMIC_MACRO feature is required"
+#    error "DYNAMIC_MACRO feature is required"
 #endif
 
 #ifndef CAPS_WORD_ENABLE
-#error "CAPS_WORD feature is required"
+#    error "CAPS_WORD feature is required"
 #endif
 
 #ifndef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
-#error "AUTOCORRECT module is required"
+#    error "AUTOCORRECT module is required"
 #endif
 
 #include "deferred_exec.h"
@@ -55,25 +55,25 @@ CERAKEY_YELLOW_RED(chat_mode_color, 4000);
 
 static rgb_states_token_t chat_mode_rgb_token;
 
-//RGB_STATES_KEYCODES(chat_mode_keys, RA_DRAG_ENT, RA_DRAG_RSFT, MS_BTN2, MS_BTN3, MS_DOWN, MS_LEFT, MS_RGHT, MS_UP, RA_BTN1);
-//RGB_STATES_ANIMATION(chat_mode_color, 4000, {HSV_YELLOW}, {HSV_RED});
+// RGB_STATES_KEYCODES(chat_mode_keys, RA_DRAG_ENT, RA_DRAG_RSFT, MS_BTN2, MS_BTN3, MS_DOWN, MS_LEFT, MS_RGHT, MS_UP, RA_BTN1);
+// RGB_STATES_ANIMATION(chat_mode_color, 4000, {HSV_YELLOW}, {HSV_RED});
 //
-// ---- Generic hooks -----------------------------------------------------------------------------
+//  ---- Generic hooks -----------------------------------------------------------------------------
 
 // Keymap-level hooks: the keymap owns the layer names, so layer-specific keys are handled there.
 
 __attribute__((weak)) void keyboard_post_init_keymap(void) {
 }
 
-__attribute__((weak)) bool pre_process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+__attribute__((weak)) bool pre_process_record_keymap(uint16_t keycode, keyrecord_t* record) {
     return true;
 }
 
-__attribute__((weak)) bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+__attribute__((weak)) bool process_record_keymap(uint16_t keycode, keyrecord_t* record) {
     return true;
 }
 
-__attribute__((weak)) void post_process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+__attribute__((weak)) void post_process_record_keymap(uint16_t keycode, keyrecord_t* record) {
 }
 
 __attribute__((weak)) layer_state_t layer_state_set_keymap(layer_state_t state) {
@@ -85,7 +85,7 @@ __attribute__((weak)) void housekeeping_task_keymap(void) {
 
 // ---- Init --------------------------------------------------------------------------------------
 
-static uint32_t startup_info(uint32_t trigger_time, void *cb_arg) {
+static uint32_t startup_info(uint32_t trigger_time, void* cb_arg) {
     dprintf("-- Keyboard initialized --\n");
     dprintf("Free core memory: %lu B\n", (unsigned long)chCoreGetStatusX());
     return 0;
@@ -103,7 +103,7 @@ void keyboard_post_init_user(void) {
     defer_exec(1000, startup_info, NULL);
 }
 
-bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+bool process_record_user(uint16_t keycode, keyrecord_t* record) {
     if (keycode == CW_TOGG && record->event.pressed && host_keyboard_led_state().caps_lock) {
         tap_code(KC_CAPS);
         return false;
@@ -112,12 +112,16 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return process_record_keymap(keycode, record);
 }
 
-bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
-    dprintf("KT %lu %c %04X\n", (unsigned long)timer_read32(),record->event.pressed ? 'D' : 'U', keycode);
+static unsigned long last_pre_process_record_user = 0;
+bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
+    const unsigned long now = timer_read32();
+    dprintf("KT %8lu, %lu %c %04X\n", now - last_pre_process_record_user, now, record->event.pressed ? '+' : '-', keycode);
+    last_pre_process_record_user = now;
+
     return pre_process_record_keymap(keycode, record);
 }
 
-void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
+void post_process_record_user(uint16_t keycode, keyrecord_t* record) {
     post_process_record_keymap(keycode, record);
 }
 
@@ -126,17 +130,16 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 }
 
 static void chat_mode_indication_task(void) {
-    if (chat_mode_is_active()) {
+    if (chat_mode_is_active())
         rgb_states_on(chat_mode_rgb_token);
-    } else {
+    else
         rgb_states_off(chat_mode_rgb_token);
-    }
 }
 
 // ---- Secrets password guard --------------------------------------------------------------------
 // Flash on the play key and on every key of the password, blink twice when given up, three times when locked.
 
-void raw_hid_receive(uint8_t *data, uint8_t length) {
+void raw_hid_receive(uint8_t* data, uint8_t length) {
     secrets_raw_hid_receive(data, length);
 }
 
@@ -162,7 +165,7 @@ void secrets_guard_event_user(secrets_guard_event_t event) {
 // Feedback on the indicator LED: long flash = start, short flash per recorded key, double flash = end.
 
 // Never record a secret playback or erase trigger into a macro.
-bool dynamic_macro_valid_key_user(uint16_t keycode, keyrecord_t *record) {
+bool dynamic_macro_valid_key_user(uint16_t keycode, keyrecord_t* record) {
     return !secrets_is_keycode(keycode);
 }
 
@@ -172,11 +175,10 @@ bool dynamic_macro_valid_key_user(uint16_t keycode, keyrecord_t *record) {
 #if defined(DIP_SWITCH_ENABLE) && defined(RGB_MATRIX_ENABLE)
 bool dip_switch_update_user(uint8_t index, bool active) {
     if (index == 0) {
-        if (active) {
+        if (active)
             rgb_matrix_disable_noeeprom();
-        } else {
+        else
             rgb_matrix_reload_from_eeprom();
-        }
     }
     return true;
 }
@@ -211,9 +213,8 @@ void housekeeping_task_user(void) {
         idle_reset_done = false;
         return;
     }
-    if (idle_reset_done) {
+    if (idle_reset_done)
         return;
-    }
     idle_reset_done = true;
     reset_transient_state();
 }
