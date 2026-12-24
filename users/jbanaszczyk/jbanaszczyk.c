@@ -44,6 +44,7 @@
 #include "secrets.h"
 #include "macro_feedback.h"
 #include "caps.h"
+#include "key_timing.h"
 
 #include "palettes/cerakey_palettes.h"
 
@@ -83,6 +84,52 @@ __attribute__((weak)) layer_state_t layer_state_set_keymap(layer_state_t state) 
 __attribute__((weak)) void housekeeping_task_keymap(void) {
 }
 
+// ---- Key timing log ----------------------------------------------------------------------------
+// Every key goes to the console, passwords included. KT_TOGG pauses the log and its key stays lit until the log is
+// back on. The idle reset leaves a pause alone: the first thing typed after a break is the lock screen password.
+
+CERAKEY_RED_WHITE(key_timing_paused_color, 2000);
+
+static rgb_states_token_t key_timing_rgb_token;
+static bool               key_timing_on = true;
+static uint32_t           key_timing_last;
+
+bool key_timing_is_on(void) {
+    return key_timing_on;
+}
+
+static void key_timing_init(void) {
+    for (uint8_t layer = 0; layer < keymap_layer_count(); ++layer)
+        for (uint8_t row = 0; row < MATRIX_ROWS; ++row)
+            for (uint8_t col = 0; col < MATRIX_COLS; ++col)
+                if (keycode_at_keymap_location(layer, row, col) == KT_TOGG) {
+                    key_timing_rgb_token = rgb_states_allocate_position((keypos_t){.row = row, .col = col}, &key_timing_paused_color);
+                    return;
+                }
+}
+
+static void key_timing_toggle(void) {
+    key_timing_on = !key_timing_on;
+    dprintf("KT %s\n", key_timing_on ? "on" : "off");
+    if (key_timing_on)
+        rgb_states_off(key_timing_rgb_token);
+    else
+        rgb_states_on(key_timing_rgb_token);
+}
+
+static void key_timing_log(uint16_t keycode, keyrecord_t* record) {
+    if (keycode == KT_TOGG) {
+        if (record->event.pressed)
+            key_timing_toggle();
+        return;
+    }
+    if (!key_timing_on)
+        return;
+    const uint32_t now = timer_read32();
+    dprintf("KT %8lu, %lu %c %04X\n", (unsigned long)(now - key_timing_last), (unsigned long)now, record->event.pressed ? '+' : '-', keycode);
+    key_timing_last = now;
+}
+
 // ---- Init --------------------------------------------------------------------------------------
 
 static uint32_t startup_info(uint32_t trigger_time, void* cb_arg) {
@@ -98,6 +145,7 @@ void keyboard_post_init_user(void) {
     led_states_flash(power_on_led_token);
     secrets_led_token = led_states_allocate();
     chat_mode_rgb_token = rgb_states_allocate_keycodes(&chat_mode_keys, &chat_mode_color);
+    key_timing_init();
     keyboard_post_init_keymap();
 
     defer_exec(1000, startup_info, NULL);
@@ -108,16 +156,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
         tap_code(KC_CAPS);
         return false;
     }
+    if (keycode == KT_TOGG)
+        return false;
 
     return process_record_keymap(keycode, record);
 }
 
-static unsigned long last_pre_process_record_user = 0;
 bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
-    const unsigned long now = timer_read32();
-    dprintf("KT %8lu, %lu %c %04X\n", now - last_pre_process_record_user, now, record->event.pressed ? '+' : '-', keycode);
-    last_pre_process_record_user = now;
-
+    key_timing_log(keycode, record);
     return pre_process_record_keymap(keycode, record);
 }
 

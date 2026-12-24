@@ -1,6 +1,7 @@
 #pragma once
 
 #include QMK_KEYBOARD_H
+#include "key_timing.h"
 
 enum layers {
     LAYER_BASE,
