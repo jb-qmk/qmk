@@ -1,7 +1,7 @@
 // Dynamic macro feedback on the indicator LED: long flash = start, short flash per recorded key,
 // double flash = end.
 // DM_PLYx while recording stops the recording (no nesting). The release then reaches the core,
-// which plays that macro: PLY1 = "stop and play what I just recorded".
+// which plays that macro: PLY1 = "stop and play what was just recorded".
 
 #include QMK_KEYBOARD_H
 #include "led_state_machine.h"

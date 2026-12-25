@@ -1,11 +1,11 @@
 # QMK userspace: jbanaszczyk
 
-Custom firmware for my two Keychron keyboards. It is built on current upstream QMK and follows QMK's current
+Custom firmware for two Keychron keyboards. It is built on current upstream QMK and follows QMK's current
 architecture: external userspace, Community Modules, the Bluetooth driver API and the connection subsystem. The
-Bluetooth stack works, as do RGB, the status LEDs, the battery level and everything else, plus my own
-customizations.
+Bluetooth stack works, as do RGB, the status LEDs, the battery level and everything else, plus custom
+features.
 
-This is a personal setup, not a contribution to QMK. It is tailored to the keyboards on my desk, not to every K1.
+This is a personal setup, not a contribution to QMK. It is tailored to two particular keyboards, not to every K1.
 
 ## Keyboards
 
@@ -43,8 +43,8 @@ keyboards/jbanaszczyk/
     common/bluetooth/               Keychron Bluetooth stack (CKBT51, LKBT51), see its readme.md
     common/snled27351_spi.*         LED driver on the SPI bus shared with LKBT51 (K1 v6)
     k1_pro/, k1_version_6/          hardware, including the `default` keymaps
-users/jbanaszczyk/                my behaviour, shared by all keyboards (see its readme.md)
-layouts/tkl_ansi/jbanaszczyk/     my keymap
+users/jbanaszczyk/                behaviour shared by all keyboards (see its readme.md)
+layouts/tkl_ansi/jbanaszczyk/     the `jbanaszczyk` keymap
 modules/jbanaszczyk/              Community Modules (public ones are git submodules)
 ```
 
@@ -53,10 +53,10 @@ modules/jbanaszczyk/              Community Modules (public ones are git submodu
 There are three levels, each with its own rules:
 
 1. **`keyboards/jbanaszczyk/`: hardware.** This is the port of the Keychron code to current QMK: matrix, LED
-   drivers, Bluetooth, indicators. The `default` keymap must build and behave sensibly without my personal modules,
-   so code that depends on a module is guarded with `#ifdef COMMUNITY_MODULE_..._ENABLE`.
-2. **`users/jbanaszczyk/` and `layouts/tkl_ansi/jbanaszczyk/`: my keyboard.** This is where my modules and
-   habits get wired together. It assumes every module is present and has no guards. Highlights:
+   drivers, Bluetooth, indicators. The `default` keymap must build and behave sensibly without the modules of
+   this userspace, so code that depends on a module is guarded with `#ifdef COMMUNITY_MODULE_..._ENABLE`.
+2. **`users/jbanaszczyk/` and `layouts/tkl_ansi/jbanaszczyk/`: the personal setup.** This is where the modules
+   are wired together. It assumes every module is present and has no guards. Highlights:
     - RightAlt layer with Polish letters, mouse keys and a long-press lock (made for use next to a trackball);
     - Caps Word that handles Polish letters;
     - dynamic macros with LED feedback; PLY while recording stops the recording and then plays the macro;
@@ -66,7 +66,7 @@ There are three levels, each with its own rules:
       Caps Lock or Caps Word.
 3. **`modules/jbanaszczyk/`: Community Modules.** A module is a self-contained feature with its own hooks.
     - **Standalone modules** each live in their own repository and are included here as git submodules.
-    - **Userspace-specific modules** live directly in this repository. They are too specific to my setup to publish.
+    - **Userspace-specific modules** live directly in this repository. They are too specific to this setup to publish.
 
 ### Standalone modules
 
@@ -96,7 +96,7 @@ The userspace sits next to a plain upstream checkout of QMK:
 
 ---
 
-The `users/jbanaszczyk/private/` directory is an optional Git submodule containing my personal configuration files.
+The `users/jbanaszczyk/private/` directory is an optional Git submodule containing personal configuration files.
 
 It is excluded from automatic submodule updates (`update = none`), so the recursive clone command below works without
 access to the private repository. No private files are required to build the firmware.
@@ -144,7 +144,7 @@ Nothing else is copied into or changed in `qmk_firmware`.
 ## Build
 
 ```bash
-# Both keyboards with my keymap (the targets from qmk.json)
+# Both keyboards with the jbanaszczyk keymap (the targets from qmk.json)
 qmk userspace-compile
 
 # One keyboard
@@ -167,7 +167,7 @@ qmk flash -kb jbanaszczyk/k1_version_6/ansi/rgb -km jbanaszczyk
 ```
 
 Bootloader entry differs between the two keyboards, see `keyboards/jbanaszczyk/<keyboard>/readme.md`.
-In my keymap, `QK_BOOT` is RightAlt + Esc.
+In the `jbanaszczyk` keymap, `QK_BOOT` is RightAlt + Esc.
 
 ### CLion
 
@@ -195,7 +195,7 @@ git submodule update --remote
 ## Plans
 
 - More modules, standalone and userspace-specific.
-- A third keyboard: Naked60BMP. It currently runs on a Pro Micro, whose flash is too small for this setup. I'll
+- A third keyboard: Naked60BMP. It currently runs on a Pro Micro, whose flash is too small for this setup. The plan:
   solder in an RP2040 Pro Micro pin replacement and build it with QMK's controller converter (`CONVERT_TO`).
 
 ## Compile-time dependencies

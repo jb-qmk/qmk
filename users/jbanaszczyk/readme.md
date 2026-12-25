@@ -45,7 +45,7 @@ window may be reordered.
 
 The Dropshift Community Module corrects unintended consecutive uppercase letters caused by releasing Shift too late.
 
-My userspace extends its behaviour with:
+This userspace extends its behaviour with:
 
 - Support for letters `ąćęłńóśżź` (international layouts with RightAlt) represented by `ALGR(KC_A)` through
   `ALGR(KC_Z)`.
@@ -74,7 +74,7 @@ The private repository is an optional Git submodule. Without it, the exception l
 
 Optional personal configuration files are stored in `users/jbanaszczyk/private/`.
 
-If you do not have access to my private repository, you can create your own configuration files in this directory.
+If you do not have access to the private repository, you can create your own configuration files in this directory.
 
 ### Dropshift exceptions
 
