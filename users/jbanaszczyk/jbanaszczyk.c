@@ -85,7 +85,7 @@ __attribute__((weak)) void housekeeping_task_keymap(void) {
 }
 
 // ---- Key timing log ----------------------------------------------------------------------------
-// Every key goes to the console, passwords included. KT_TOGG pauses the log and its key stays lit until the log is
+// Every key is logged to the console, passwords included. KT_TOGG pauses the log and its key stays lit until the log is
 // back on. The idle reset leaves a pause alone: the first thing typed after a break is the lock screen password.
 
 CERAKEY_RED_WHITE(key_timing_paused_color, 2000);
