@@ -72,7 +72,7 @@ There are three levels, each with its own rules:
 
 | Module              | Purpose                                                                                                                        | Repository                                  |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
-| `autocorrect`       | Multilingual autocorrection with international letters and dictionaries of up to 256 KiB                                      | https://github.com/jb-qmk/autocorrect       |
+| `autocorrect`       | Multilingual autocorrection with international letters and dictionaries of up to 256 kB                                        | https://github.com/jb-qmk/autocorrect       |
 | `chat_mode`         | Multi-line input in AI chats: Enter is automatically converted into Shift+Enter until you submit                               | https://github.com/jb-qmk/chat_mode         |
 | `help`              | Something like `--help` for the keyboard: it types its rarely used shortcuts, or its state, into an editor                     | https://github.com/jb-qmk/help              |
 | `led_state_machine` | Lets many parts of the firmware share a few status LEDs (on, off, flash, blink)                                                | https://github.com/jb-qmk/led_state_machine |
