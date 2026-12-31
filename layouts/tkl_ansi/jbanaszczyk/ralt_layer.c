@@ -167,10 +167,17 @@ void keyboard_post_init_keymap(void) {
 
 // A press dropped here reaches neither process_record of the modules nor the core.
 bool pre_process_record_keymap(uint16_t keycode, keyrecord_t* record) {
-    if (record->event.pressed && locked && needs_layer_key_held(keycode)) {
+    if (!record->event.pressed || keycode == RA_LAYER)
+        return true;
+
+    if (layer_key_down)
+        layer_key_used = true;
+
+    if (locked && needs_layer_key_held(keycode)) {
         layer_off(LAYER_RALT);
         return false;
     }
+
     return true;
 }
 
@@ -197,7 +204,6 @@ bool process_record_keymap(uint16_t keycode, keyrecord_t* record) {
 void post_process_record_keymap(uint16_t keycode, keyrecord_t* record) {
     if (!record->event.pressed || keycode == RA_LAYER)
         return;
-    layer_key_used = true;
     if (locked && !keeps_lock(keycode))
         layer_off(LAYER_RALT);
 }
@@ -205,9 +211,11 @@ void post_process_record_keymap(uint16_t keycode, keyrecord_t* record) {
 // However the layer goes away (layer key, another key, idle reset), the lock and the latch go with it.
 layer_state_t layer_state_set_keymap(layer_state_t state) {
     if (!layer_state_cmp(state, LAYER_RALT)) {
+        state &= ~((layer_state_t)1 << LAYER_RALT_LOCKED);
         layer_key_down = false;
         locked = false;
         set_drag_latched(false);
     }
+
     return state;
 }

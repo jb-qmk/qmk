@@ -8,20 +8,24 @@
 #        include "autocorrect.h"
 #    endif
 
+#    ifndef COMBO_TERM
+#        define COMBO_TERM 100
+#    endif
+
 enum digraph_combos {
     CMB_SZ,
     CMB_CZ,
-    CMB_CD_SPACE
+    CMB_DZ,
 };
 
 static const uint16_t PROGMEM sz_keys[] = {KC_S, KC_Z, COMBO_END};
 static const uint16_t PROGMEM cz_keys[] = {KC_C, KC_Z, COMBO_END};
-static const uint16_t PROGMEM cd_space_keys[] = {KC_C, KC_D, COMBO_END};
+static const uint16_t PROGMEM dz_keys[] = {KC_D, KC_Z, COMBO_END};
 
 combo_t key_combos[] = {
-    [CMB_SZ]       = COMBO_ACTION(sz_keys),
-    [CMB_CZ]       = COMBO_ACTION(cz_keys),
-    [CMB_CD_SPACE] = COMBO_ACTION(cd_space_keys),
+    [CMB_SZ] = COMBO_ACTION(sz_keys),
+    [CMB_CZ] = COMBO_ACTION(cz_keys),
+    [CMB_DZ] = COMBO_ACTION(dz_keys),
 };
 
 static uint8_t get_combo_modifiers(void) {
@@ -44,10 +48,8 @@ bool combo_should_trigger(uint16_t combo_index, combo_t* combo,
     switch (combo_index) {
         case CMB_SZ:
         case CMB_CZ:
+        case CMB_DZ:
             return !(mods & ~MOD_MASK_SHIFT);
-
-        case CMB_CD_SPACE:
-            return mods == 0;
 
         default:
             return false;
@@ -56,33 +58,32 @@ bool combo_should_trigger(uint16_t combo_index, combo_t* combo,
 
 uint16_t get_combo_term(uint16_t combo_index, combo_t* combo) {
     switch (combo_index) {
-        case CMB_CD_SPACE:
-            return CD_SPACE_COMBO_TERM;
-
         default:
             return COMBO_TERM;
     }
 }
 
-static void tap_tracked_key(uint8_t keycode) {
+static void tap_tracked_key(uint16_t keycode) {
 #    ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
     ac_track_key(keycode, get_combo_modifiers());
 #    endif
 
-    tap_code(keycode);
+    tap_code16(keycode);
 }
 
-static void tap_sequence(const uint8_t* keycodes) {
+static void tap_sequence(const uint16_t* keycodes) {
     const uint8_t mods = get_mods();
     const uint8_t weak_mods = get_weak_mods();
 
-    tap_tracked_key(*keycodes++);
+    tap_tracked_key(pgm_read_word(keycodes++));
 
     del_mods(MOD_MASK_SHIFT);
     del_weak_mods(MOD_MASK_SHIFT);
 
-    while (*keycodes != KC_NO)
-        tap_tracked_key(*keycodes++);
+    for (uint16_t keycode = pgm_read_word(keycodes++);
+         keycode != COMBO_END;
+         keycode = pgm_read_word(keycodes++))
+        tap_tracked_key(keycode);
 
     set_mods(mods);
     set_weak_mods(weak_mods);
@@ -90,22 +91,8 @@ static void tap_sequence(const uint8_t* keycodes) {
 }
 
 void process_combo_event(uint16_t combo_index, bool pressed) {
-    if (!pressed)
-        return;
-
-    switch (combo_index) {
-        case CMB_SZ:
-            tap_sequence((const uint8_t[]){KC_S, KC_Z, KC_NO});
-            break;
-
-        case CMB_CZ:
-            tap_sequence((const uint8_t[]){KC_C, KC_Z, KC_NO});
-            break;
-
-        case CMB_CD_SPACE:
-            tap_sequence((const uint8_t[]){KC_C, KC_D, KC_SPC, KC_NO});
-            break;
-    }
+    if (pressed)
+        tap_sequence(key_combos[combo_index].keys);
 }
 
 #endif
