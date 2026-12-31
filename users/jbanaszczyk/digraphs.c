@@ -1,98 +1,49 @@
+// Puts the letters of Polish digraphs in the right order when fast typing overlaps the two keys: the second key goes
+// down before the first one is up, and "zs" is almost always a mistyped "sz". See readme.md in this folder.
+
 #include QMK_KEYBOARD_H
 
-#ifdef COMBO_ENABLE
-
-#    include "caps_word.h"
-
-#    ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
-#        include "autocorrect.h"
-#    endif
-
-#    ifndef COMBO_TERM
-#        define COMBO_TERM 100
-#    endif
-
-enum digraph_combos {
-    CMB_SZ,
-    CMB_CZ,
-    CMB_DZ,
+enum digraphs {
+    DIGRAPH_SZ,
+    DIGRAPH_CZ,
+    DIGRAPH_DZ,
 };
 
-static const uint16_t PROGMEM sz_keys[] = {KC_S, KC_Z, COMBO_END};
-static const uint16_t PROGMEM cz_keys[] = {KC_C, KC_Z, COMBO_END};
-static const uint16_t PROGMEM dz_keys[] = {KC_D, KC_Z, COMBO_END};
+static const uint16_t PROGMEM letters_sz[] = {KC_S, KC_Z, COMBO_END};
+static const uint16_t PROGMEM letters_cz[] = {KC_C, KC_Z, COMBO_END};
+static const uint16_t PROGMEM letters_dz[] = {KC_D, KC_Z, COMBO_END};
 
+// The overlapping keys are also the letters to type, in this order.
 combo_t key_combos[] = {
-    [CMB_SZ] = COMBO_ACTION(sz_keys),
-    [CMB_CZ] = COMBO_ACTION(cz_keys),
-    [CMB_DZ] = COMBO_ACTION(dz_keys),
+    [DIGRAPH_SZ] = COMBO_ACTION(letters_sz),
+    [DIGRAPH_CZ] = COMBO_ACTION(letters_cz),
+    [DIGRAPH_DZ] = COMBO_ACTION(letters_dz),
 };
 
-static uint8_t get_combo_modifiers(void) {
-    uint8_t mods = get_mods() | get_weak_mods();
-
-#    ifndef NO_ACTION_ONESHOT
-    mods |= get_oneshot_mods();
-#    endif
-
-    return mods;
+static bool only_shift_may_be_held(void) {
+    const uint8_t mods = get_mods() | get_weak_mods() | get_oneshot_mods();
+    return !(mods & ~MOD_MASK_SHIFT);
 }
 
-bool combo_should_trigger(uint16_t combo_index, combo_t* combo,
-                          uint16_t keycode, keyrecord_t* record) {
-    if (is_caps_word_on())
-        return false;
-
-    const uint8_t mods = get_combo_modifiers();
-
-    switch (combo_index) {
-        case CMB_SZ:
-        case CMB_CZ:
-        case CMB_DZ:
-            return !(mods & ~MOD_MASK_SHIFT);
-
-        default:
-            return false;
-    }
+bool combo_should_trigger(uint16_t combo_index, combo_t* combo, uint16_t keycode, keyrecord_t* record) {
+    return !is_caps_word_on() && only_shift_may_be_held();
 }
 
-uint16_t get_combo_term(uint16_t combo_index, combo_t* combo) {
-    switch (combo_index) {
-        default:
-            return COMBO_TERM;
-    }
-}
+// tap_code() would talk to the host behind the back of dynamic macros, Dropshift, Autocorrect and Chat Mode.
+// They all have to see the letters as ordinary key presses.
+static void type_letter_as_key_press(uint16_t keycode) {
+    keyrecord_t record = {.event = MAKE_COMBOEVENT(true), .keycode = keycode};
+    process_record(&record);
 
-static void tap_tracked_key(uint16_t keycode) {
-#    ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
-    ac_track_key(keycode, get_combo_modifiers());
-#    endif
-
-    tap_code16(keycode);
-}
-
-static void tap_sequence(const uint16_t* keycodes) {
-    const uint8_t mods = get_mods();
-    const uint8_t weak_mods = get_weak_mods();
-
-    tap_tracked_key(pgm_read_word(keycodes++));
-
-    del_mods(MOD_MASK_SHIFT);
-    del_weak_mods(MOD_MASK_SHIFT);
-
-    for (uint16_t keycode = pgm_read_word(keycodes++);
-         keycode != COMBO_END;
-         keycode = pgm_read_word(keycodes++))
-        tap_tracked_key(keycode);
-
-    set_mods(mods);
-    set_weak_mods(weak_mods);
-    send_keyboard_report();
+    record.event.pressed = false;
+    process_record(&record);
 }
 
 void process_combo_event(uint16_t combo_index, bool pressed) {
-    if (pressed)
-        tap_sequence(key_combos[combo_index].keys);
-}
+    if (!pressed)
+        return;
 
-#endif
+    const uint16_t* letters = key_combos[combo_index].keys;
+    for (uint16_t letter; (letter = pgm_read_word(letters)) != COMBO_END; ++letters)
+        type_letter_as_key_press(letter);
+}

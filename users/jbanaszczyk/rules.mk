@@ -3,7 +3,14 @@
 #   keyboards/jbanaszczyk/<kb>/info.json       - hardware specific (e.g. dip_switch)
 #   layouts/tkl_ansi/jbanaszczyk/keymap.json   - this keymap only, together with its modules
 
-SRC += jbanaszczyk.c caps.c
+SRC += jbanaszczyk.c \
+    caps.c \
+    chat_mode_indicator.c \
+    dropshift_custom.c \
+    key_timing.c \
+    rgb_dip_switch.c \
+    secrets_integration.c \
+    transient_state.c
 
 INTROSPECTION_KEYMAP_C = digraphs.c
 

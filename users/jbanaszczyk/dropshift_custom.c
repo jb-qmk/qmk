@@ -1,59 +1,66 @@
+// Dropshift lowercases the second letter typed with one Shift ("SZkoła"). It knows only A-Z, so this adds the Polish
+// letters, and the acronyms that are uppercase on purpose. See readme.md in this folder.
+
 #include QMK_KEYBOARD_H
-#include "print.h"
-
-#ifdef COMMUNITY_MODULE_DROPSHIFT_ENABLE
-
-#include "help.h"
+#include <string.h>
 #include "dropshift.h"
 
 #ifndef DROPSHIFT_PREFIX_LENGTH
-#define DROPSHIFT_PREFIX_LENGTH 8
+#    define DROPSHIFT_PREFIX_LENGTH 8
 #endif
 
-static char prefix[DROPSHIFT_PREFIX_LENGTH] = {0};
+#define NOT_A_LETTER '\0'
 
-static const char *const exceptions[] = {
+// In the notation of recent_letters: 'A' is the key A, 'a' is RightAlt + A.
+static const char* const uppercase_sequences[] = {
 #if __has_include("private/dropshift_exceptions.inc")
-#include "private/dropshift_exceptions.inc"
+#    include "private/dropshift_exceptions.inc"
 #endif
 };
 
-#define ALPHABET_MIN KC_A
-#define ALPHABET_MAX KC_Z
+static char recent_letters[DROPSHIFT_PREFIX_LENGTH];
 
-static char letter_keycode_to_char(uint16_t keycode) {
+static char letter_of(uint16_t keycode) {
     switch (keycode) {
-        case ALPHABET_MIN ... ALPHABET_MAX:
-            return 'A' + keycode - ALPHABET_MIN;
-        case ALGR(ALPHABET_MIN) ... ALGR(ALPHABET_MAX):
-            return 'a' + keycode - ALGR(ALPHABET_MIN);
+        case KC_A ... KC_Z:
+            return 'A' + (keycode - KC_A);
+        case ALGR(KC_A) ... ALGR(KC_Z):
+            return 'a' + (keycode - ALGR(KC_A));
         default:
-            return '\0';
+            return NOT_A_LETTER;
     }
 }
 
-bool dropshift_consume_single(uint16_t keycode, const keyrecord_t *record) {
-    return letter_keycode_to_char(keycode) != '\0' ||
-           dropshift_consume_single_raw(keycode, record);
+static void remember_letter(char letter) {
+    memmove(recent_letters, recent_letters + 1, sizeof(recent_letters) - 1);
+    recent_letters[sizeof(recent_letters) - 1] = letter;
 }
 
-bool dropshift_allow_double(uint16_t keycode, const keyrecord_t *record) {
-    memmove(prefix, prefix + 1, DROPSHIFT_PREFIX_LENGTH - 1);
-    prefix[DROPSHIFT_PREFIX_LENGTH - 1] = letter_keycode_to_char(keycode);
+static bool recent_letters_end_with(const char* sequence) {
+    const size_t length = strlen(sequence);
+    if (length == 0 || length > sizeof(recent_letters))
+        return false;
+    return memcmp(recent_letters + sizeof(recent_letters) - length, sequence, length) == 0;
+}
 
-    for (size_t i = 0; i < sizeof(exceptions) / sizeof(exceptions[0]); i++) {
-        const size_t len = strlen(exceptions[i]);
-
-        if (len == 0 || len > sizeof(prefix)) {
-            continue;
-        }
-
-        if (strncmp(prefix + sizeof(prefix) - len, exceptions[i], len) == 0) {
+static bool uppercase_sequence_was_typed(void) {
+    for (size_t i = 0; i < ARRAY_SIZE(uppercase_sequences); ++i)
+        if (recent_letters_end_with(uppercase_sequences[i]))
             return true;
-        }
-    }
-
-    return letter_keycode_to_char(keycode) == '\0' && dropshift_allow_double_raw(keycode, record);
+    return false;
 }
 
-#endif
+bool dropshift_consume_single(uint16_t keycode, const keyrecord_t* record) {
+    return letter_of(keycode) != NOT_A_LETTER || dropshift_consume_single_raw(keycode, record);
+}
+
+// Dropshift asks exactly once for every pressed key that is not a modifier or a layer key, shifted or not.
+// It has no other hook that runs before its decision, so the letters are remembered here.
+bool dropshift_allow_double(uint16_t keycode, const keyrecord_t* record) {
+    const char letter = letter_of(keycode);
+    remember_letter(letter);
+
+    if (letter == NOT_A_LETTER)
+        return dropshift_allow_double_raw(keycode, record);
+    return uppercase_sequence_was_typed();
+}

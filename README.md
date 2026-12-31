@@ -202,7 +202,8 @@ git submodule update --remote
 
 Personal userspace and keymaps constitute a single supported feature configuration.
 
-Required modules and QMK features are validated centrally through compile-time checks in `requirements.h`.
+Required modules and QMK features are validated centrally through compile-time checks in
+`users/jbanaszczyk/requirements.h`.
 
 Implementation code assumes that all declared dependencies are available. Conditional compilation must not be used to
 support alternative feature configurations that are not explicitly maintained and tested.

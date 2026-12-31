@@ -1,6 +1,7 @@
 // RightAlt layer: Polish letters plus mouse buttons for use next to a trackball. See README.md in this folder.
 
 #include "keymap.h"
+#include "keymap_hooks.h"
 #include "led_state_machine.h"
 #include "rgb_state_machine.h"
 #include "palettes/cerakey_palettes.h"
@@ -83,21 +84,6 @@ static void set_drag_latched(bool latched) {
     update_indicator();
 }
 
-static void process_drag_key(uint16_t keycode, bool pressed) {
-    if (locked) {
-        if (pressed)
-            set_drag_latched(!drag_latched);
-        return;
-    }
-
-    // Not locked: RightAlt is held, the key is its ordinary self.
-    const uint16_t fallback = keycode == RA_DRAG_RSFT ? KC_RSFT : KC_ENT;
-    if (pressed)
-        register_code(fallback);
-    else
-        unregister_code(fallback);
-}
-
 // ---- Layer key and lock ------------------------------------------------------------------------
 
 static void process_layer_key(bool const pressed) {
@@ -165,7 +151,8 @@ void keyboard_post_init_keymap(void) {
     rgb_token = rgb_states_allocate_keycodes(&ralt_mode_keys, &ralt_mode_color);
 }
 
-// A press dropped here reaches neither process_record of the modules nor the core.
+// The first ordinary key pressed on a locked layer unlocks it, and still works as a key of that layer.
+// post_process_record is no place for that: QMK skips it for every key that a feature or a module consumes.
 bool pre_process_record_keymap(uint16_t keycode, keyrecord_t* record) {
     if (!record->event.pressed || keycode == RA_LAYER)
         return true;
@@ -173,12 +160,15 @@ bool pre_process_record_keymap(uint16_t keycode, keyrecord_t* record) {
     if (layer_key_down)
         layer_key_used = true;
 
-    if (locked && needs_layer_key_held(keycode)) {
-        layer_off(LAYER_RALT);
-        return false;
-    }
+    if (!locked || keeps_lock(keycode))
+        return true;
 
-    return true;
+    // Without a keycode in the record QMK would look the key up again, on the layer that is about to be exposed.
+    record->keycode = keycode;
+    layer_off(LAYER_RALT);
+
+    // KC_NO is 0, which in the record means "look it up".
+    return keycode != KC_NO && !needs_layer_key_held(keycode);
 }
 
 bool process_record_keymap(uint16_t keycode, keyrecord_t* record) {
@@ -193,19 +183,12 @@ bool process_record_keymap(uint16_t keycode, keyrecord_t* record) {
             return false;
         case RA_DRAG_RSFT:
         case RA_DRAG_ENT:
-            process_drag_key(keycode, pressed);
+            if (pressed)
+                set_drag_latched(!drag_latched);
             return false;
         default:
             return true;
     }
-}
-
-// After the key was handled, so the key that unlocks the layer still works once as a LAYER_RALT key.
-void post_process_record_keymap(uint16_t keycode, keyrecord_t* record) {
-    if (!record->event.pressed || keycode == RA_LAYER)
-        return;
-    if (locked && !keeps_lock(keycode))
-        layer_off(LAYER_RALT);
 }
 
 // However the layer goes away (layer key, another key, idle reset), the lock and the latch go with it.

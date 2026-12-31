@@ -17,25 +17,14 @@
 #include "keymap.h"
 #include "keymap_extras/keymap_polish.h"
 
-#ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
-#    include "chat_mode.h"
-#endif
-
-#ifdef COMMUNITY_MODULE_PL_TILDE_ENABLE
-#    include "pl_tilde.h"
-#endif
-
-#ifdef COMMUNITY_MODULE_HELP_ENABLE
-#    include "help.h"
-#endif
-
-#ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
-#    include "autocorrect.h"
+#include "autocorrect.h"
+#include "chat_mode.h"
+#include "help.h"
+#include "pl_tilde.h"
 
 bool ac_is_transparent_keycode(uint16_t keycode) {
     return keycode == RA_LAYER;
 }
-#endif
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -74,10 +63,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 // clang-format on
 
-#ifdef COMMUNITY_MODULE_HELP_ENABLE
-#    if defined(BLUETOOTH_ENABLE) && __has_include("keychron_bluetooth.h")
-#        include "keychron_bluetooth.h"
-#        define HELP_KEYCHRON_BLUETOOTH
+#if defined(BLUETOOTH_ENABLE) && __has_include("keychron_bluetooth.h")
+#    include "keychron_bluetooth.h"
+#    define HELP_KEYCHRON_BLUETOOTH
 
 static const char* help_get_bluetooth_state(void) {
     switch (keychron_bluetooth_get_state()) {
@@ -99,7 +87,7 @@ static const char* help_get_bluetooth_state(void) {
             return "?";
     }
 }
-#    endif
+#endif
 
 void keyboard_post_init_help_user(void) {
     help_register_key("RightAlt: F1", "--help");
@@ -109,11 +97,9 @@ void keyboard_post_init_help_user(void) {
     help_register_key("RightAlt: ScrLk", "Power down");
     help_register_key("RightAlt: Esc", "Keyboard bootloader");
 
-#    ifdef DYNAMIC_MACRO_ENABLE
     help_register_key("ScrLk, Pause", "Macros: play");
     help_register_key("Fn: ScrLk, Pause", "Macros: record");
     help_register_key("Fn: PrtSc", "Macros: stop");
-#    endif
 
     help_register_ulong("Uptime", "%lu s", help_get_uptime);
     // help_register_ulong("Debug flags", "0x%02lX", help_get_debug_mask);
@@ -137,40 +123,28 @@ void keyboard_post_init_help_user(void) {
     help_register_string("Keyboard", help_get_keyboard_name);
     help_register_string("Keymap", help_get_keymap_name);
 
-#    ifdef OS_DETECTION_ENABLE
     help_register_string("Host OS", help_get_host_os);
-#    endif
 
     help_register_string("USB state", help_get_usb_state);
     help_register_string("USB protocol", help_get_usb_protocol);
-#    ifdef HELP_KEYCHRON_BLUETOOTH
+#ifdef HELP_KEYCHRON_BLUETOOTH
     help_register_key("Fn: 1, 2, 3", "Bluetooth host: tap connects, hold pairs");
     help_register_string("Bluetooth", help_get_bluetooth_state);
-#    endif
-#    ifdef BATTERY_ENABLE
+#endif
+#ifdef BATTERY_ENABLE
     help_register_long("Battery", "%ld %%", help_get_battery_percent);
-#    endif
+#endif
 
-#    ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
     help_register_key("Fn: Space", "Toggle Autocorrect");
     help_register_bool("Autocorrect enabled", ac_is_enabled);
-#    endif
 
-#    ifdef COMMUNITY_MODULE_CHAT_MODE_ENABLE
     help_register_key("Fn: Enter", "Toggle Chat Mode");
     help_register_bool("Chat Mode enabled", chat_mode_is_enabled);
-#    endif
 
-#    ifdef COMMUNITY_MODULE_PL_TILDE_ENABLE
     help_register_key("Fn: `", "Toggle PL Tilde ~");
     help_register_bool("PL Tilde ~ enabled", pl_tilde_is_enabled);
-#    endif
 
-#    ifdef COMMUNITY_MODULE_AUTOCORRECT_ENABLE
-    help_register_bool("Autocorrect enabled", ac_is_enabled);
-#    endif
-
-#    ifdef RGB_MATRIX_ENABLE
+#ifdef RGB_MATRIX_ENABLE
     help_register_key("Fn: TAB", "RGB Toggle");
     help_register_key("Dip switch", "RGB Toggle");
     help_register_key("Fn: Q, A", "RGB animations");
@@ -180,32 +154,24 @@ void keyboard_post_init_help_user(void) {
     help_register_key("Fn: T, G", "RGB speed");
     help_register_bool("RGB active", help_get_rgb_active);
     help_register_bool("RGB suspend", help_get_rgb_suspended);
-#        ifdef RGB_MATRIX_MODE_NAME_ENABLE
+#    ifdef RGB_MATRIX_MODE_NAME_ENABLE
     help_register_string("RGB animation", help_get_rgb_mode_name);
-#        endif
+#    endif
     help_register_long("RGB hue", NULL, help_get_rgb_hue);
     // help_register_long("RGB saturation", NULL, help_get_rgb_saturation);
     // help_register_long("RGB speed", NULL, help_get_rgb_speed);
-#    endif
+#endif
 
-#    ifdef DEBUG_MATRIX_SCAN_RATE
+#ifdef DEBUG_MATRIX_SCAN_RATE
     help_register_ulong("Matrix scan rate", "%lu Hz", help_get_matrix_scan_rate);
-#    endif
+#endif
 
     // #ifdef NKRO_ENABLE
     //     help_register_bool("NKRO active", help_get_nkro_active);
     // #endif
-
-#    ifdef DYNAMIC_TAPPING_TERM_ENABLE
-    help_register_long("Tapping term", "%ld ms", help_get_tapping_term);
-#    endif
-#    ifdef SWAP_HANDS_ENABLE
-    help_register_bool("Swap hands", help_get_swap_hands);
-#    endif
 
     help_register_key("RightAlt: long press", "Lock mouse layer, first typed key unlocks");
     help_register_key("Mouse layer: RightShift, Enter", "Toggle drag lock");
     help_register_key("RightAlt: . ; / '", "Mouse click: left, right, right, middle");
     help_register_key("RightAlt: arrows", "Mouse movement, slow");
 }
-#endif

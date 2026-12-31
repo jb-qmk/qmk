@@ -4,10 +4,6 @@
 #include "keymap_extras/keymap_polish.h"
 #include "caps.h"
 
-#ifndef CAPS_WORD_ENABLE
-#    error "users/jbanaszczyk requires feature caps_word"
-#endif
-
 // ---- Caps Lock release -------------------------------------------------------------------------
 // One tap per request. Waits for the host to report Caps Lock (e.g. after plug-in or wakeup),
 // gives up after the window. Limit: a stale pre-suspend LED state looks the same as a fresh one.
@@ -37,6 +33,15 @@ void caps_task(void) {
 void caps_reset(void) {
     caps_word_off();
     request_caps_lock_off();
+}
+
+// The Caps Word key switches a stray Caps Lock off instead, so one key gets out of both.
+bool process_record_caps(uint16_t keycode, keyrecord_t* record) {
+    if (keycode == CW_TOGG && record->event.pressed && host_keyboard_led_state().caps_lock) {
+        tap_code(KC_CAPS);
+        return false;
+    }
+    return true;
 }
 
 // ---- Caps Word ---------------------------------------------------------------------------------

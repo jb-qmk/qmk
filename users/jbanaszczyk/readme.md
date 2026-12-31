@@ -3,14 +3,25 @@
 Hardware-agnostic part of the `jbanaszczyk` keymap; loaded automatically for every keymap named `jbanaszczyk`
 (`USER_NAME` defaults to the keymap name).
 
-* `jbanaszczyk.c` - init, dynamic-macro feedback, dip switch (RGB off), reset of layers / Caps Lock after inactivity
-  and on wake-up
+| File                     | Contents                                                                          |
+|--------------------------|-----------------------------------------------------------------------------------|
+| `jbanaszczyk.c`          | The QMK hooks; connects the features below, has no logic of its own               |
+| `requirements.h`         | Build checks for the modules and QMK features that all the code here relies on    |
+| `keymap_hooks.h`         | Hooks that a keymap may implement                                                 |
+| `caps.c`                 | Caps Word with Polish letters, release of a stray Caps Lock                       |
+| `chat_mode_indicator.c`  | Enter glows while Chat Mode is active                                             |
+| `digraphs.c`             | Puts overlapping `sz`, `cz`, `dz` in the right order                              |
+| `dropshift_custom.c`     | Dropshift with Polish letters and acronyms                                        |
+| `key_timing.c`           | Log of every key event to the console, paused with `KT_TOGG`                      |
+| `rgb_dip_switch.c`       | The Windows/Mac switch turns the RGB off                                          |
+| `secrets_integration.c`  | Raw HID, LED feedback and dynamic macro exclusion for the `secrets` module        |
+| `transient_state.c`      | Reset of layers, mods, caps and half-typed state after inactivity and on wake-up  |
 
 ## Keymap hooks
 
-`jbanaszczyk.c` forwards `keyboard_post_init`, `pre_process_record`, `process_record`, `post_process_record`,
-`layer_state_set` and `housekeeping_task` to weak `*_keymap()` functions. The RightAlt (mouse) layer implements them,
-see `layouts/tkl_ansi/jbanaszczyk/README.md`.
+`jbanaszczyk.c` forwards `keyboard_post_init`, `pre_process_record`, `process_record` and `layer_state_set` to
+the weak `*_keymap()` functions of `keymap_hooks.h`. The RightAlt (mouse) layer implements them, see
+`layouts/tkl_ansi/jbanaszczyk/README.md`.
 
 The mouse keys are deliberately slow (`MOUSEKEY_*` in `config.h`): a tap is 1 px, holding ramps from about 60 px/s to
 250 px/s.
@@ -29,17 +40,24 @@ Without it all LED calls are no-ops. Keychron-specific code (Bluetooth, LED driv
 
 ### Order-insensitive digraphs
 
-> `sz` `cz` are frequent polish digraphs.
+> `sz` `cz` `dz` are frequent polish digraphs.
 
-The `sz` and `cz` digraphs can be typed as chords, regardless of the order in which the two keys are pressed.
+In fast typing two keys often overlap: the second one goes down before the first one is up. With these digraphs the
+order then tends to be wrong, and `zs`, `zc` and `zd` are rare in both Polish and English. So when S, C or D overlaps
+with Z, the digraph is typed with Z last, whichever key went down first. QMK combos do the detection, but this is a
+typo correction, not a set of chords to be learned.
 
-Holding Shift capitalizes only the first letter. Combos are disabled during Caps Word and when Ctrl, Alt or GUI
+The letters are sent through the regular QMK key processing, so dynamic macros, Dropshift, Autocorrect and Chat Mode
+treat them like letters typed one by one. In particular, it is Dropshift that capitalizes only the first letter while
+Shift is held, unless one of its exceptions says otherwise.
+
+Combos are disabled during Caps Word and when Ctrl, Alt or GUI
 modifiers are active.
 
-The timing window is configurable through `COMBO_TERM` (default: 50 ms).
+The timing window is configurable through `COMBO_TERM` (120 ms in `config.h`).
 
-Individual S, C and Z keystrokes may be delayed by the combo term. Legitimate `zs` and `zc` sequences typed within that
-window may be reordered.
+Individual S, C, D and Z keystrokes may be delayed by the combo term. Legitimate `zs`, `zc` and `zd` sequences typed
+within that window are reordered too.
 
 ## Dropshift customizations
 
@@ -75,6 +93,11 @@ The private repository is an optional Git submodule. Without it, the exception l
 Optional personal configuration files are stored in `users/jbanaszczyk/private/`.
 
 If you do not have access to the private repository, you can create your own configuration files in this directory.
+
+### Autocorrect dictionary
+
+`users/jbanaszczyk/private/autocorrect_dictionary.h` is generated, see the README of the `autocorrect` module. Without
+it the firmware is built with a small sample dictionary, and the compiler prints a message about it.
 
 ### Dropshift exceptions
 

@@ -2,19 +2,20 @@
 
 Shared by both keyboards. Behavior that is not tied to the layout lives in `users/jbanaszczyk/`.
 
-| File           | Contents                                                     |
-|----------------|--------------------------------------------------------------|
-| `keymap.h`     | Layer names and the custom keycodes of the RightAlt layer    |
-| `keymap.c`     | The three layers and the entries of the `help` module        |
+| File           | Contents                                                      |
+|----------------|---------------------------------------------------------------|
+| `keymap.h`     | Layer names and the custom keycodes of the RightAlt layer     |
+| `keymap.c`     | The four layers and the entries of the `help` module          |
 | `ralt_layer.c` | Behaviour of the RightAlt layer: hold, lock, left-button drag |
 
 ## Layers
 
-| Layer        | Reached by                  | Contents                                                     |
-|--------------|-----------------------------|--------------------------------------------------------------|
-| `LAYER_BASE` | -                           | Plain ANSI; Caps Lock is Caps Word                           |
-| `LAYER_RALT` | RightAlt (`RA_LAYER`)       | Polish letters, mouse buttons and pointer, rarely used keys  |
-| `LAYER_FN`   | Fn (`MO(LAYER_FN)`)         | RGB, Bluetooth hosts, macro recording, media                 |
+| Layer               | Reached by             | Contents                                                    |
+|---------------------|------------------------|-------------------------------------------------------------|
+| `LAYER_BASE`        | -                      | Plain ANSI; Caps Lock is Caps Word                          |
+| `LAYER_RALT`        | RightAlt (`RA_LAYER`)  | Polish letters, mouse buttons and pointer, rarely used keys |
+| `LAYER_RALT_LOCKED` | Holding RightAlt alone | On top of `LAYER_RALT`: drag lock on RightShift and Enter   |
+| `LAYER_FN`          | Fn (`MO(LAYER_FN)`)    | RGB, Bluetooth hosts, macro recording, media                |
 
 ## RightAlt layer
 
@@ -35,8 +36,8 @@ clear, help, secrets, chat mode, power.
 - **Lock**: hold RightAlt alone for at least `RALT_LAYER_LOCK_MS` (half a second) and release. The layer stays on, so the
   mouse buttons can be used with one finger while the other hand is on the ball. The status LED blinks slowly.
 - **Unlock**: RightAlt again. Or simply start typing: the first key that is not a mouse key, a modifier or one of the
-  `RA_*` keys still works as a key of this layer (a Polish letter, for example), and then the layer unlocks. No key
-  press is lost.
+  `RA_*` keys still works as a key of this layer (a Polish letter, for example), and the layer unlocks. No key press is
+  lost.
 - **Dangerous keys** (bootloader, EEPROM clear, debug, power, sleep, help, chat mode, secrets) work only while RightAlt
   is physically held. Pressed on a locked layer they only unlock it, because nothing says the user meant them.
 - **Clicks**: `.` left, `;` and `/` right, `'` middle. `RA_BTN1` is the left button.
@@ -57,15 +58,14 @@ Selecting text with the trackball:
 
 ### Implementation
 
-`ralt_layer.c` implements the keymap-level hooks that `users/jbanaszczyk/jbanaszczyk.c` calls:
+`ralt_layer.c` implements the keymap-level hooks declared in `users/jbanaszczyk/keymap_hooks.h`:
 
-| Hook                           | Role                                                                     |
-|--------------------------------|--------------------------------------------------------------------------|
-| `pre_process_record_keymap()`  | Drops dangerous keys on a locked layer, before modules and core see them |
-| `process_record_keymap()`      | `RA_LAYER` (hold / lock / unlock), `RA_BTN1`, `RA_DRAG_*`                |
-| `post_process_record_keymap()` | Unlocks after the first ordinary key, so that key still works once      |
-| `layer_state_set_keymap()`     | Leaving the layer drops the lock and the latch                          |
-| `keyboard_post_init_keymap()`  | Takes the reserved slot of the status LED (`led_state_machine`)         |
+| Hook                          | Role                                                                       |
+|-------------------------------|----------------------------------------------------------------------------|
+| `pre_process_record_keymap()` | Unlocks on the first ordinary key, which still works; drops dangerous keys |
+| `process_record_keymap()`     | `RA_LAYER` (hold / lock / unlock), `RA_BTN1`, `RA_DRAG_*`                  |
+| `layer_state_set_keymap()`    | Leaving the layer drops the lock and the latch                             |
+| `keyboard_post_init_keymap()` | Takes the reserved slot of the status LED (`led_state_machine`)            |
 
 The left button is down while `RA_BTN1` is held or the latch is set, whichever comes first; it is registered once and
-released once. Lock and latch changes are logged with `dprintf` (prefix `ralt layer:`).
+released once.

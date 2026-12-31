@@ -14,6 +14,6 @@ enum layers {
 enum ralt_layer_keycodes {
     RA_LAYER = SAFE_RANGE, // on the RightAlt position: holds or locks LAYER_RALT
     RA_BTN1,               // left mouse button, combined with the drag latch
-    RA_DRAG_RSFT,          // locked: toggles the drag latch; otherwise RightShift
-    RA_DRAG_ENT,           // locked: toggles the drag latch; otherwise Enter
+    RA_DRAG_RSFT,          // toggles the drag latch, on the RightShift position of LAYER_RALT_LOCKED
+    RA_DRAG_ENT,           // toggles the drag latch, on the Enter position of LAYER_RALT_LOCKED
 };
