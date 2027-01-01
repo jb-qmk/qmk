@@ -10,7 +10,7 @@
 
 #include "caps.h"
 #include "chat_mode_indicator.h"
-#include "key_timing.h"
+#include "counter_store_test.h"
 #include "keymap_hooks.h"
 #include "secrets_integration.h"
 #include "transient_state.h"
@@ -46,19 +46,18 @@ void keyboard_post_init_user(void) {
     flash_power_on_led();
     secrets_integration_init();
     chat_mode_indicator_init();
-    key_timing_init();
     keyboard_post_init_keymap();
 
     defer_exec(1000, print_startup_info, NULL);
 }
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
-    key_timing_pre_process_record(keycode, record);
     return pre_process_record_keymap(keycode, record);
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
-    return process_record_caps(keycode, record) && process_record_keymap(keycode, record);
+    return process_record_counter_store_test(keycode, record) && process_record_caps(keycode, record) &&
+        process_record_keymap(keycode, record);
 }
 
 layer_state_t layer_state_set_user(layer_state_t state) {

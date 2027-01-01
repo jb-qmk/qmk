@@ -37,7 +37,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_LCTL,     KC_LWIN,     KC_LALT,                                            KC_SPC,                                             RA_LAYER,    KC_RGUI,     MO(LAYER_FN),KC_RCTL,     KC_LEFT,     KC_DOWN,     KC_RGHT),
 
     [LAYER_RALT] = LAYOUT_tkl_ansi(
-        QK_BOOT,                  HLP_KEY,     HLP_ST,      _______,     SEC_CLR,     SEC_LCK,     SEC_3,       SEC_2,       SEC_1,       _______,     XXXXXXX,     XXXXXXX,     KT_TOGG,     XXXXXXX,     KC_PWR,      KC_SLEP,
+        QK_BOOT,                  HLP_KEY,     HLP_ST,      _______,     SEC_CLR,     SEC_LCK,     SEC_3,       SEC_2,       SEC_1,       _______,     XXXXXXX,     XXXXXXX,     COUNTER_STORE_TEST, XXXXXXX,     KC_PWR,      KC_SLEP,
         _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     _______,     EE_CLR,      _______,     DB_TOGG,
         _______,     _______,     _______,     PL_EOGO,     _______,     _______,     _______,     _______,     _______,     PL_OACU,     _______,     _______,     _______,     _______,     _______,     _______,     _______,
         _______,     PL_AOGO,     PL_SACU,     _______,     _______,     _______,     _______,     _______,     _______,     PL_LSTR,     MS_BTN2,     MS_BTN3,                  _______,
@@ -114,8 +114,7 @@ void keyboard_post_init_help_user(void) {
     help_register_key("Fn: Left, Right", "Mute, Play");
 
     help_register_key("RightAlt: PgUp", "Toggle debug mode");
-    help_register_key("RightAlt: F12", "Toggle key timing log");
-    help_register_bool("Key timing log", key_timing_is_on);
+    help_register_key("RightAlt: F12", "Test the EEPROM counters");
     help_register_key("RightAlt: Insert", "Clear EEPROM");
 
     // help_register_string("Firmware", help_get_firmware_version);
@@ -137,6 +136,11 @@ void keyboard_post_init_help_user(void) {
 
     help_register_key("Fn: Space", "Toggle Autocorrect");
     help_register_bool("Autocorrect enabled", ac_is_enabled);
+    help_register_ulong("Autocorrect dictionary ID", "0x%08lX", ac_get_dictionary_id);
+    help_register_string("Autocorrect dictionary", ac_get_dictionary_description);
+    help_register_ulong("Autocorrect dictionary size", "%lu B", ac_get_dictionary_size);
+    help_register_ulong("Autocorrect rules", "%lu", ac_get_rule_count);
+    help_register_ulong("Autocorrect seed rules", "%lu", ac_get_seed_rule_count);
 
     help_register_key("Fn: Enter", "Toggle Chat Mode");
     help_register_bool("Chat Mode enabled", chat_mode_is_enabled);
