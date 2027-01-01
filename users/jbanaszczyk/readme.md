@@ -96,8 +96,8 @@ If you do not have access to the private repository, you can create your own con
 
 ### Autocorrect dictionary
 
-`users/jbanaszczyk/private/autocorrect_dictionary.h` is generated, see the README of the `autocorrect` module. Without
-it the firmware is built with a small sample dictionary, and the compiler prints a message about it.
+`autocorrect_dictionary.h` and `autocorrect_replacements.h` in `users/jbanaszczyk/private/` are generated, see the README
+of the `autocorrect` module. Without them the firmware is built with a small sample dictionary, and the compiler prints a message about it.
 
 ### Dropshift exceptions
 
