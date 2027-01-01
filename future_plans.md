@@ -11,21 +11,6 @@ potencjalną utratę synchronizacji z hostem:
 Nie trzeba odtwarzać auto-repeat hosta. Wystarczy wykryć moment, od którego nie możemy ufać własnemu modelowi
 edytowanego tekstu.
 
-### Autocorrect stats
-
-Jakieś statusy skuteczności `autocorrect`, zapisywane w EEPROM, nie wiem jak, pewnie w clustrach albo co, bo się nie
-zmieści.
-
-- Globalne — liczba sprawdzonych słów i wykonanych korekcji.
-- Per-rule — identyfikacja rzeczywiście wykorzystywanych reguł, potencjalnie z agregacją lub ograniczeniem do
-  najczęściej używanych.
-
-Drugi poziom jest szczególnie interesujący.
-
-- Pozwoliłby zamknąć pętlę pomiędzy generatorem słownika a jego rzeczywistym wykorzystaniem.
-- Ranking oparty obecnie na częstotliwości występowania słów i modelu literówek zostałby uzupełniony o empiryczne dane z
-  pisania.
-
 ### Selective USB Remote Wakeup
 
 Restrict USB Remote Wakeup to keys assigned `KC_PWR`, `KC_SLEP` or `KC_WAKE`.
