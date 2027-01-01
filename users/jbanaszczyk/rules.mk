@@ -6,8 +6,8 @@
 SRC += jbanaszczyk.c \
     caps.c \
     chat_mode_indicator.c \
-    counter_store_test.c \
     dropshift_custom.c \
+    raw_hid_dispatcher.c \
     rgb_dip_switch.c \
     secrets_integration.c \
     transient_state.c

@@ -1,7 +1,6 @@
 #pragma once
 
 #include QMK_KEYBOARD_H
-#include "counter_store_test.h"
 
 enum layers {
     LAYER_BASE,

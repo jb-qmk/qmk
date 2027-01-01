@@ -72,7 +72,7 @@ There are three levels, each with its own rules:
 
 | Module              | Purpose                                                                                                                        | Repository                                  |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
-| `autocorrect`       | Multilingual autocorrection with international letters and dictionaries of up to 256 kB                                        | https://github.com/jb-qmk/autocorrect       |
+| `autocorrect`       | Multilingual autocorrection with international letters, dictionaries of up to 256 kB and usage statistics                       | https://github.com/jb-qmk/autocorrect       |
 | `chat_mode`         | Multi-line input in AI chats: Enter is automatically converted into Shift+Enter until you submit                               | https://github.com/jb-qmk/chat_mode         |
 | `help`              | Something like `--help` for the keyboard: it types its rarely used shortcuts, or its state, into an editor                     | https://github.com/jb-qmk/help              |
 | `led_state_machine` | Lets many parts of the firmware share a few status LEDs (on, off, flash, blink)                                                | https://github.com/jb-qmk/led_state_machine |
@@ -155,6 +155,9 @@ qmk compile -kb jbanaszczyk/k1_version_6/ansi/rgb -km jbanaszczyk
 qmk compile -kb jbanaszczyk/k1_pro/ansi/rgb       -km default
 qmk compile -kb jbanaszczyk/k1_version_6/ansi/rgb -km default
 ```
+
+After a change of the keycodes in a `qmk_module.json`, also one that came with an updated module, run `qmk clean` first: a
+build does not notice it by itself.
 
 The firmware files (`jbanaszczyk_k1_pro_ansi_rgb_jbanaszczyk.bin`, ...) are copied to the root of this repository.
 Git ignores them.

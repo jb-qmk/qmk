@@ -10,7 +10,6 @@
 
 #include "caps.h"
 #include "chat_mode_indicator.h"
-#include "counter_store_test.h"
 #include "keymap_hooks.h"
 #include "secrets_integration.h"
 #include "transient_state.h"
@@ -56,8 +55,7 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
-    return process_record_counter_store_test(keycode, record) && process_record_caps(keycode, record) &&
-        process_record_keymap(keycode, record);
+    return process_record_caps(keycode, record) && process_record_keymap(keycode, record);
 }
 
 layer_state_t layer_state_set_user(layer_state_t state) {

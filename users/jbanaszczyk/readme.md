@@ -10,11 +10,11 @@ Hardware-agnostic part of the `jbanaszczyk` keymap; loaded automatically for eve
 | `keymap_hooks.h`         | Hooks that a keymap may implement                                                 |
 | `caps.c`                 | Caps Word with Polish letters, release of a stray Caps Lock                       |
 | `chat_mode_indicator.c`  | Enter glows while Chat Mode is active                                             |
-| `counter_store_test.c`   | Temporary manual test of the EEPROM counters, run with RightAlt + F12             |
 | `digraphs.c`             | Puts overlapping `sz`, `cz`, `dz` in the right order                              |
 | `dropshift_custom.c`     | Dropshift with Polish letters and acronyms                                        |
+| `raw_hid_dispatcher.c`   | Hands Raw HID reports over to the modules that use them                           |
 | `rgb_dip_switch.c`       | The Windows/Mac switch turns the RGB off                                          |
-| `secrets_integration.c`  | Raw HID, LED feedback and dynamic macro exclusion for the `secrets` module        |
+| `secrets_integration.c`  | LED feedback and dynamic macro exclusion for the `secrets` module                 |
 | `transient_state.c`      | Reset of layers, mods, caps and half-typed state after inactivity and on wake-up  |
 
 ## Keymap hooks
@@ -97,7 +97,8 @@ If you do not have access to the private repository, you can create your own con
 ### Autocorrect dictionary
 
 `autocorrect_dictionary.h`, `autocorrect_replacements.h` and `autocorrect_metadata.h` in `users/jbanaszczyk/private/` are
-generated, see the README of the `autocorrect` module. Without them the firmware is built with a small sample dictionary, and the compiler prints a message about it.
+generated, see the README of the `autocorrect` module. Without them the firmware is built with a small sample dictionary,
+and the compiler prints a message about it.
 
 ### Dropshift exceptions
 
