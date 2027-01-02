@@ -28,10 +28,6 @@
 #define EXTERNAL_EEPROM_WRITE_TIME 3
 #define EXTERNAL_EEPROM_I2C_BASE_ADDRESS 0b10100010
 
-/* Statistics of the autocorrect module are kept in this EEPROM. Not on the K1 Pro: its EEPROM is emulated in the Flash
- * of the MCU, and a power loss while QMK rewrites it loses everything that is stored there. */
-#define AC_STATS_EEPROM_ENABLE
-
 /* SPI Driver Configuration, the bus is shared by the LED drivers and the Bluetooth module */
 #define SPI_DRIVER SPIDQ
 #define SPI_SCK_PIN A5

@@ -15,7 +15,7 @@ Hardware-agnostic part of the `jbanaszczyk` keymap; loaded automatically for eve
 | `raw_hid_dispatcher.c`   | Hands Raw HID reports over to the modules that use them                           |
 | `rgb_dip_switch.c`       | The Windows/Mac switch turns the RGB off                                          |
 | `secrets_integration.c`  | LED feedback and dynamic macro exclusion for the `secrets` module                 |
-| `transient_state.c`      | Reset of layers, mods, caps and half-typed state after inactivity and on wake-up  |
+| `transient_state.c`      | After inactivity and on wake-up: reset of layers, mods, caps and half-typed state, saving of the autocorrect statistics |
 
 ## Keymap hooks
 

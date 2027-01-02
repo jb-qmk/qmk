@@ -5,3 +5,6 @@
  * An indication that asks for another LED, or for one the keyboard does not have, takes a general-purpose slot. */
 #define KEYCHRON_BT_LED_STATES_INDEX 0
 #define CAPS_LOCK_LED_STATES_INDEX 1
+
+/* Statistics of the autocorrect module survive a power loss */
+#define AC_STATS_EEPROM_ENABLE

@@ -4,6 +4,7 @@
 
 #include "autocorrect.h"
 #include "chat_mode.h"
+#include "correction_statistics.h"
 #include "macro_feedback.h"
 #include "secrets.h"
 
@@ -21,6 +22,8 @@ void transient_state_reset(void) {
     caps_reset();
     chat_mode_reset();
     secrets_reset();
+
+    ac_statistics_flush();
 }
 
 void transient_state_idle_task(void) {
