@@ -1,5 +1,8 @@
 #pragma once
 
+// Needs CONSOLE_ENABLE
+// #define CAPS_DEBUG
+
 #include QMK_KEYBOARD_H
 
 // Caps Word off and Caps Lock released.

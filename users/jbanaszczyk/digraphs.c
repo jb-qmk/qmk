@@ -2,6 +2,23 @@
 // down before the first one is up, and "zs" is almost always a mistyped "sz". See readme.md in this folder.
 
 #include QMK_KEYBOARD_H
+#include "print.h"
+
+#if defined(CONSOLE_ENABLE) && defined(DIGRAPHS_DEBUG)
+#    define debug_log(format, ...) dprintf("digraphs: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_log(format, ...) \
+        do {                         \
+        } while (0)
+#endif
+
+#if defined(CONSOLE_ENABLE)
+#    define debug_warning(format, ...) dprintf("digraphs: warning: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_warning(format, ...) \
+        do {                             \
+        } while (0)
+#endif
 
 enum digraphs {
     DIGRAPH_SZ,
@@ -44,6 +61,7 @@ void process_combo_event(uint16_t combo_index, bool pressed) {
         return;
 
     const uint16_t* letters = key_combos[combo_index].keys;
+    debug_log("typed %c%c", 'a' + letters[0] - KC_A, 'a' + letters[1] - KC_A);
     for (uint16_t letter; (letter = pgm_read_word(letters)) != COMBO_END; ++letters)
         type_letter_as_key_press(letter);
 }

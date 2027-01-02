@@ -1,5 +1,8 @@
 #pragma once
 
+// Needs CONSOLE_ENABLE
+#define TRANSIENT_STATE_DEBUG
+
 // Back to a known state: no held keys, no layers, no caps, nothing half-typed, no macro being recorded.
 // Also saves the autocorrect statistics: the keyboard may be unplugged during a break.
 void transient_state_reset(void);

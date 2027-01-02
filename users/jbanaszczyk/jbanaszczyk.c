@@ -14,6 +14,22 @@
 #include "secrets_integration.h"
 #include "transient_state.h"
 
+#if defined(CONSOLE_ENABLE) && defined(STARTUP_DEBUG)
+#    define debug_log(format, ...) dprintf("startup: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_log(format, ...) \
+        do {                         \
+        } while (0)
+#endif
+
+#if defined(CONSOLE_ENABLE)
+#    define debug_warning(format, ...) dprintf("startup: warning: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_warning(format, ...) \
+        do {                             \
+        } while (0)
+#endif
+
 __attribute__((weak)) void keyboard_post_init_keymap(void) {
 }
 
@@ -30,8 +46,8 @@ __attribute__((weak)) layer_state_t layer_state_set_keymap(layer_state_t state) 
 }
 
 static uint32_t print_startup_info(uint32_t trigger_time, void* cb_arg) {
-    dprintf("-- Keyboard initialized --\n");
-    dprintf("Free core memory: %lu B\n", (unsigned long)chCoreGetStatusX());
+    debug_log("keyboard initialized");
+    debug_log("free core memory: %lu B", (unsigned long)chCoreGetStatusX());
     return 0;
 }
 

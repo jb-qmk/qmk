@@ -2,6 +2,23 @@
 
 #define DYNAMIC_MACRO_NO_NESTING
 
+// Need CONSOLE_ENABLE. CAPS_DEBUG, RALT_LAYER_DEBUG and TRANSIENT_STATE_DEBUG are in the headers of their features.
+#define STARTUP_DEBUG
+#define DIGRAPHS_DEBUG
+#define DROPSHIFT_CUSTOM_DEBUG
+#define RAW_HID_DISPATCHER_DEBUG
+#define RGB_DIP_SWITCH_DEBUG
+
+// The same switches are in config.h of each module. Here they can be used without touching the submodules.
+#define AC_DEBUG
+#define CHAT_MODE_DEBUG
+#define HELP_DEBUG
+#define LED_STATES_DEBUG
+#define MACRO_FEEDBACK_DEBUG
+#define PL_TILDE_DEBUG
+#define RGB_STATES_DEBUG
+#define SECRETS_DEBUG
+
 // Human readable RGB mode names in console / debug output (core: rgb_matrix_get_mode_name)
 #define RGB_MATRIX_MODE_NAME_ENABLE
 

@@ -1,5 +1,8 @@
 #pragma once
 
+// Needs CONSOLE_ENABLE
+// #define RALT_LAYER_DEBUG
+
 #include QMK_KEYBOARD_H
 
 enum layers {

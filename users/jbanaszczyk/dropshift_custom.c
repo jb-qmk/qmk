@@ -4,6 +4,23 @@
 #include QMK_KEYBOARD_H
 #include <string.h>
 #include "dropshift.h"
+#include "print.h"
+
+#if defined(CONSOLE_ENABLE) && defined(DROPSHIFT_CUSTOM_DEBUG)
+#    define debug_log(format, ...) dprintf("dropshift_custom: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_log(format, ...) \
+        do {                         \
+        } while (0)
+#endif
+
+#if defined(CONSOLE_ENABLE)
+#    define debug_warning(format, ...) dprintf("dropshift_custom: warning: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_warning(format, ...) \
+        do {                             \
+        } while (0)
+#endif
 
 #ifndef DROPSHIFT_PREFIX_LENGTH
 #    define DROPSHIFT_PREFIX_LENGTH 8
@@ -45,8 +62,10 @@ static bool recent_letters_end_with(const char* sequence) {
 
 static bool uppercase_sequence_was_typed(void) {
     for (size_t i = 0; i < ARRAY_SIZE(uppercase_sequences); ++i)
-        if (recent_letters_end_with(uppercase_sequences[i]))
+        if (recent_letters_end_with(uppercase_sequences[i])) {
+            debug_log("\"%s\" stays uppercase", uppercase_sequences[i]);
             return true;
+        }
     return false;
 }
 

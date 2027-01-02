@@ -10,8 +10,24 @@
 
 #include "caps.h"
 
+#if defined(CONSOLE_ENABLE) && defined(TRANSIENT_STATE_DEBUG)
+#    define debug_log(format, ...) dprintf("transient_state: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_log(format, ...) \
+        do {                         \
+        } while (0)
+#endif
+
+#if defined(CONSOLE_ENABLE)
+#    define debug_warning(format, ...) dprintf("transient_state: warning: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_warning(format, ...) \
+        do {                             \
+        } while (0)
+#endif
+
 void transient_state_reset(void) {
-    dprintf("-- transient_state_reset -- %lu\n", (unsigned long)(timer_read32() / 1000));
+    debug_log("reset, %lu s after startup", (unsigned long)(timer_read32() / 1000));
 
     macro_feedback_reset();
     clear_keyboard();

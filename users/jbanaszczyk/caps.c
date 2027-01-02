@@ -3,6 +3,23 @@
 #include QMK_KEYBOARD_H
 #include "keymap_extras/keymap_polish.h"
 #include "caps.h"
+#include "print.h"
+
+#if defined(CONSOLE_ENABLE) && defined(CAPS_DEBUG)
+#    define debug_log(format, ...) dprintf("caps: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_log(format, ...) \
+        do {                         \
+        } while (0)
+#endif
+
+#if defined(CONSOLE_ENABLE)
+#    define debug_warning(format, ...) dprintf("caps: warning: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_warning(format, ...) \
+        do {                             \
+        } while (0)
+#endif
 
 // ---- Caps Lock release -------------------------------------------------------------------------
 // One tap per request. Waits for the host to report Caps Lock (e.g. after plug-in or wakeup),
@@ -23,6 +40,7 @@ void caps_task(void) {
         return;
     }
     if (host_keyboard_led_state().caps_lock) {
+        debug_log("stray Caps Lock released");
         caps_lock_release_pending = false;
         tap_code(KC_CAPS);
     } else if (timer_elapsed32(caps_lock_release_requested_at) > CAPS_LOCK_RELEASE_WINDOW_MS) {
@@ -38,6 +56,7 @@ void caps_reset(void) {
 // The Caps Word key switches a stray Caps Lock off instead, so one key gets out of both.
 bool process_record_caps(uint16_t keycode, keyrecord_t* record) {
     if (keycode == CW_TOGG && record->event.pressed && host_keyboard_led_state().caps_lock) {
+        debug_log("Caps Lock released by the Caps Word key");
         tap_code(KC_CAPS);
         return false;
     }
@@ -49,6 +68,7 @@ bool process_record_caps(uint16_t keycode, keyrecord_t* record) {
 static uint16_t caps_word_position;
 
 void caps_word_set_user(bool active) {
+    debug_log("Caps Word %s", active ? "on" : "off");
     if (active) {
         caps_word_position = 0;
     }

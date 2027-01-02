@@ -136,7 +136,7 @@ void keyboard_post_init_help_user(void) {
 
     help_register_key("Fn: Backspace", "Toggle Autocorrect");
     help_register_key("Fn: Space", "Save Autocorrect statistics now");
-    help_register_bool("Autocorrect enabled", ac2_is_enabled);
+    help_register_bool("Autocorrect enabled", ac_is_enabled);
     help_register_ulong("Autocorrect dictionary ID", "0x%08lX", ac_get_dictionary_id);
     help_register_bool("Autocorrect statistics persistent", ac_statistics_are_persistent);
     help_register_string("Autocorrect dictionary", ac_get_dictionary_description);

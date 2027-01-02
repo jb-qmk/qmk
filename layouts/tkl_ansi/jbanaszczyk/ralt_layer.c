@@ -3,8 +3,25 @@
 #include "keymap.h"
 #include "keymap_hooks.h"
 #include "led_state_machine.h"
+#include "print.h"
 #include "rgb_state_machine.h"
 #include "palettes/cerakey_palettes.h"
+
+#if defined(CONSOLE_ENABLE) && defined(RALT_LAYER_DEBUG)
+#    define debug_log(format, ...) dprintf("ralt_layer: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_log(format, ...) \
+        do {                         \
+        } while (0)
+#endif
+
+#if defined(CONSOLE_ENABLE)
+#    define debug_warning(format, ...) dprintf("ralt_layer: warning: " format "\n", ##__VA_ARGS__)
+#else
+#    define debug_warning(format, ...) \
+        do {                             \
+        } while (0)
+#endif
 
 #ifndef RALT_LAYER_LOCK_MS
 #    define RALT_LAYER_LOCK_MS 600
@@ -45,6 +62,7 @@ static void update_indicator(void) {
     if (wanted == shown)
         return;
     shown = wanted;
+    debug_log("%s", wanted == INDICATOR_OFF ? "unlocked" : wanted == INDICATOR_DRAG ? "locked, drag latched" : "locked");
 
     switch (wanted) {
         case INDICATOR_OFF:
