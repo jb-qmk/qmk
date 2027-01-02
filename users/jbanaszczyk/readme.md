@@ -26,19 +26,7 @@ the weak `*_keymap()` functions of `keymap_hooks.h`. The RightAlt (mouse) layer 
 The mouse keys are deliberately slow (`MOUSEKEY_*` in `config.h`): a tap is 1 px, holding ramps from about 60 px/s to
 250 px/s.
 
-## Indicator LED
-
-A keyboard exposes its status LED in `config.h`:
-
-```c
-#define INDICATOR_LED_PIN      A3
-#define INDICATOR_LED_ON_STATE 0
-```
-
-Without it all LED calls are no-ops. Keychron-specific code (Bluetooth, LED drivers) lives in
-`keyboards/jbanaszczyk/common/`, not here.
-
-### Order-insensitive digraphs
+## Order-insensitive digraphs
 
 > `sz` `cz` `dz` are frequent polish digraphs.
 

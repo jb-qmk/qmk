@@ -59,7 +59,3 @@
 /* Battery low LED according to the Keychron firmware. It does not react to this pin at either level. */
 #define BAT_LOW_LED_PIN B11
 #define BAT_LOW_LED_PIN_ON_STATE 1
-
-/* Status LED used by users/jbanaszczyk (power-on, macro recording) */
-#define INDICATOR_LED_PIN POWER_LED_PIN
-#define INDICATOR_LED_ON_STATE POWER_LED_PIN_ON_STATE

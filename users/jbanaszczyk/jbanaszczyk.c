@@ -66,6 +66,10 @@ void keyboard_post_init_user(void) {
     defer_exec(1000, print_startup_info, NULL);
 }
 
+// Esc held while plugging in enters the bootloader. By default that also erases the EEPROM, secrets included.
+void bootmagic_reset_eeprom(void) {
+}
+
 bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
     return pre_process_record_keymap(keycode, record);
 }
